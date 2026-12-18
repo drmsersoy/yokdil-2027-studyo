@@ -1,0 +1,16 @@
+{
+  "name": "YÖKDİL 2027 Akademik Ajan Stüdyosu",
+  "short_name": "YÖKDİL 2027",
+  "description": "YÖKDİL 2027/1 için günlük kelime, gramer, paragraf ve SM-2 tekrar stüdyosu.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

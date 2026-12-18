@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YÖKDİL 2027 Akademik Ajan Stüdyosu</title>
+  <!-- PWA: Android/masaüstünde "Ana ekrana ekle / Uygulamayı yükle" -->
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    .vocab-hl {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-bottom: 2px solid rgba(16, 185, 129, 0.6);
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    html:not(.dark) .vocab-hl {
+      background: rgba(16, 185, 129, 0.15);
+      color: #047857;
+    }
+    .vocab-hl:hover { background: rgba(16, 185, 129, 0.32); }
+    .grammar-hl {
+      border-bottom: 2px dashed #f59e0b;
+      color: #fbbf24;
+      padding: 1px 3px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    html:not(.dark) .grammar-hl {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .grammar-hl:hover { background: rgba(245, 158, 11, 0.22); }
+    .letter-box {
+      width: 2.15rem;
+      height: 2.4rem;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-transform: lowercase;
+    }
+    @media (max-width: 640px) {
+      .letter-box { width: 1.7rem; height: 2.1rem; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Interactive Tooltip Modal/Popover for Passage Clicks -->
+  <div id="passage-tooltip" class="hidden fixed z-50 max-w-sm w-[90vw] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl rounded-2xl p-4 transition-all">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <div>
+        <span id="tt-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"></span>
+        <h4 id="tt-title" class="text-base font-bold mt-1"></h4>
+      </div>
+      <button onclick="closeTooltip()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p id="tt-body" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+    <div id="tt-extra" class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"></div>
+  </div>
+
+  <!-- Top Navigation & Stats Header -->
+  <header class="relative sm:sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Countdown -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">YÖKDİL 2027 Akademik Ajan Stüdyosu</h1>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">
+                🎯 YÖKDİL 2027/1 (Şubat 2027)
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">50–55 Bandından 75–85+ Hedefine • Bilişsel Pedagoji & Çoklu Ajan Mimarisi</p>
+          </div>
+        </div>
+
+        <!-- Stats & Theme Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+            <div class="flex items-center gap-1.5" title="Öğrenilen Akademik Kelime">
+              <span class="text-emerald-500 font-bold">★</span>
+              <span class="text-slate-500 dark:text-slate-400">Kelime:</span>
+              <span id="stat-mastered" class="font-bold text-slate-800 dark:text-slate-100">0/48</span>
+            </div>
+            <div class="w-px h-4 bg-slate-300 dark:bg-slate-700"></div>
+            <div class="flex items-center gap-1.5" title="Günlük Çalışma Serisi">
+              <span>🔥</span>
+              <span id="stat-streak" class="font-bold text-amber-500">1 Gün</span>
+            </div>
+            <div class="w-px h-4 bg-slate-300 dark:bg-slate-700"></div>
+            <div class="w-20">
+              <div class="flex justify-between text-[10px] mb-0.5">
+                <span class="text-slate-400">İlerleme</span>
+                <span id="stat-pct" class="font-semibold text-indigo-500">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="stat-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition-colors" title="Tema Değiştir">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main View Tabs -->
+      <nav class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 custom-scroll">
+        <button onclick="switchMainTab('studio')" id="tab-studio" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+          <span>🧠</span> Günlük Ders Stüdyosu
+        </button>
+        <button onclick="switchMainTab('roadmap')" id="tab-roadmap" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+          <span>🗓️</span> 8 Haftalık Yol Haritası
+        </button>
+        <button onclick="switchMainTab('review')" id="tab-review" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+          <span>⚡</span> Akşam 15 Dk Tekrar (SM-2)
+        </button>
+        <button onclick="switchMainTab('generator')" id="tab-generator" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2">
+          <span>✨</span> AI Ders Üretici
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== VIEW 1: GÜNLÜK DERS STÜDYOSU ==================== -->
+    <section id="view-studio" class="space-y-6">
+      <!-- Module Selector Strip -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aktif Günlük Modül Seçici</h2>
+          <span id="active-module-meta" class="text-xs font-medium text-indigo-600 dark:text-indigo-400"></span>
+        </div>
+        <div id="module-selector-list" class="flex gap-2 overflow-x-auto pb-1.5 custom-scroll"></div>
+      </div>
+
+      <!-- 5-Agent Workflow Stepper -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="agent-stepper"></div>
+
+      <!-- Active Agent Stage Content -->
+      <div id="agent-stage-container" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm min-h-[480px]"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: 8 HAFTALIK YOL HARİTASI ==================== -->
+    <section id="view-roadmap" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-indigo-600/15 via-emerald-500/10 to-amber-500/10 border border-indigo-500/25 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold">8 Haftalık YÖKDİL 2027/1 Yol Haritası</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              21 Aralık 2026 – Şubat 2027 • <strong>Pazartesi, Salı, Perşembe, Cuma</strong> çalışma ritmi (<span class="text-emerald-500 font-semibold">Çarşamba DİNLENME / SERBEST</span>).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 font-semibold">🌅 10:00–11:30 Kelime + Gramer</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 font-semibold">☀️ 14:00–15:00 Paragraf + Soru</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 font-semibold">🌙 21:15–21:30 15 Dk Tekrar</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="roadmap-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: AKŞAM 15 DK TEKRAR (SM-2) ==================== -->
+    <section id="view-review" class="hidden space-y-6">
+      <div class="max-w-2xl mx-auto">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold">Akşam 15 Dk Aktif Hatırlama (SM-2)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aralıklı Tekrar algoritması ile kelimeleri kalıcı hafızaya kodlayın.</p>
+          </div>
+          <span id="sm2-counter" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500"></span>
+        </div>
+        <div id="sm2-card-area"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: AI DERS ÜRETİCİ (GEMINI API) ==================== -->
+    <section id="view-generator" class="hidden space-y-6">
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-xl">✨</div>
+          <div>
+            <h2 class="text-xl font-extrabold">Çoklu Ajan AI Ders Üretici</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Dil Bilimci + Eğitimci ajan mimarisi ile dilediğiniz gramer ve akademik temada anında yeni günlük modül üretin.</p>
+          </div>
+        </div>
+
+        <form id="ai-gen-form" onsubmit="generateAIModule(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Gramer Konusu</label>
+              <input id="gen-grammar" type="text" required value="Inversion & Cleft Sentences (Devrik & Vurgu Yapıları)" placeholder="Örn: Gerunds & Infinitives, Conditionals..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Akademik Alan</label>
+              <select id="gen-domain" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Fen Bilimleri & Mühendislik">Fen Bilimleri & Mühendislik</option>
+                <option value="Sağlık Bilimleri & Tıp">Sağlık Bilimleri & Tıp</option>
+                <option value="Sosyal Bilimler & Ekonomi">Sosyal Bilimler & Ekonomi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Hedef Puan Bandı</label>
+              <select id="gen-level" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="55→70 (Temel + Orta Akademik)">55 → 70 (Temel + Orta Akademik)</option>
+                <option value="70→85+ (İleri Akademik & Çeldirici Odaklı)">70 → 85+ (İleri Akademik & Çeldirici Odaklı)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tema / Konu Odak (Opsiyonel)</label>
+              <input id="gen-theme" type="text" placeholder="Örn: Yapay Zeka, İklim Değişikliği, Nörobilim..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="gen-apikey" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Gemini API Anahtarı</label>
+                <input id="gen-apikey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label for="gen-model" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Model</label>
+                <input id="gen-model" type="text" list="gen-model-list" spellcheck="false" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none" />
+                <datalist id="gen-model-list">
+                  <option value="gemini-flash-latest"></option>
+                  <option value="gemini-2.5-flash"></option>
+                  <option value="gemini-2.5-pro"></option>
+                  <option value="gemini-3-flash-preview"></option>
+                </datalist>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              Ücretsiz anahtarı <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="font-bold text-indigo-500 underline">aistudio.google.com/apikey</a> adresinden alın. Anahtar <strong>yalnızca bu cihazın tarayıcısında</strong> saklanır, dışa aktarılan yedeğe ve GitHub'a girmez; her cihaza bir kez girmeniz gerekir.
+            </p>
+          </div>
+
+          <button id="gen-submit-btn" type="submit" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+            <span>🚀 Ajanlarla Yeni Modül Üret</span>
+          </button>
+        </form>
+
+        <div id="gen-status" class="hidden mt-4 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-sm text-indigo-600 dark:text-indigo-300 flex items-center gap-3">
+          <svg class="animate-spin h-5 w-5 text-indigo-500 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span id="gen-status-text">Dil Bilimci Ajan kelimeleri, kök analizlerini, gramer entegreli paragrafı ve soruları hazırlıyor...</span>
+        </div>
+      </div>
+
+      <!-- AI modül yönetimi -->
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-base font-extrabold mb-1">🗂️ Ürettiğiniz AI Modülleri</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Beğenmediğiniz modülü buradan silebilirsiniz.</p>
+        <div id="custom-module-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Yedek / cihazlar arası taşıma -->
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-base font-extrabold mb-1">💾 İlerleme Yedeği (Laptop ↔ Android)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">İlerlemeniz her cihazın kendi tarayıcısında tutulur; cihazlar kendiliğinden eşitlenmez. Bir cihazda "Dışa Aktar" ile yedek dosyası alın, diğer cihazda "İçe Aktar" ile yükleyin (öğrenilen kelimeler, SM-2 tekrarları, yol haritası işaretleri ve AI modülleri taşınır).</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportProgress()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">⬇️ Dışa Aktar (.json)</button>
+          <label class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer">
+            ⬆️ İçe Aktar
+            <input type="file" accept="application/json,.json" class="hidden" onchange="importProgress(this)" />
+          </label>
+          <button type="button" onclick="resetProgress()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 text-sm font-bold">🗑️ Tüm İlerlemeyi Sıfırla</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. PRE-LOADED 8 COMPLETE YÖKDİL DAILY MODULES
+    // =========================================================================
+    const PRELOADED_MODULES = [
+      {
+        id: 'day-1',
+        dayLabel: 'Gün 1',
+        title: 'Zıtlık Bağlaçları & İklim Mühendisliği',
+        grammarTopic: 'Zıtlık Bağlaçları (Although, Whereas, Despite, Nonetheless)',
+        domain: 'Fen Bilimleri',
+        words: [
+          {
+            word: 'mitigate', pos: 'verb', ipa: '/ˈmɪt.ɪ.ɡeɪt/', tr: 'hafifletmek, azaltmak',
+            etymology: 'Lat. mitis (yumuşak, ılımlı) + -igate (yapmak) → sert bir etkiyi yumuşatmak.',
+            mnemonic: 'MİT (mit) ajanları krizi BÜYÜTMEDEN "mitigate" edip hafifletir.',
+            collocations: ['mitigate the impact of', 'mitigate climate risks', 'mitigate the adverse effects'],
+            synonyms: ['alleviate', 'lessen', 'attenuate'], antonyms: ['aggravate', 'exacerbate'],
+            exampleEn: '{{Although}} carbon capture technologies are costly, they can [[mitigate]] the severe impacts of global warming.',
+            exampleTr: 'Karbon yakalama teknolojileri maliyetli olmasına rağmen, küresel ısınmanın şiddetli etkilerini hafifletebilirler.'
+          },
+          {
+            word: 'substantial', pos: 'adj', ipa: '/səbˈstæn.ʃəl/', tr: 'önemli ölçüde, kayda değer, büyük',
+            etymology: 'Lat. sub- (altında) + stare (durmak) → sağlam temeli olan, hacimli.',
+            mnemonic: 'SUB (alt) + STAND (duruş): Altı sağlam, içi dolu ve BÜYÜK (substantial) bir artış.',
+            collocations: ['a substantial increase in', 'substantial evidence', 'substantial progress'],
+            synonyms: ['considerable', 'significant', 'sizeable'], antonyms: ['negligible', 'minor'],
+            exampleEn: '{{Despite}} the [[substantial]] investment in solar grids, energy storage remains a bottleneck.',
+            exampleTr: 'Güneş enerjisi şebekelerine yapılan kayda değer yatırıma rağmen, enerji depolama hâlâ bir darboğaz olmaya devam ediyor.'
+          },
+          {
+            word: 'unprecedented', pos: 'adj', ipa: '/ʌnˈpres.ɪ.den.tɪd/', tr: 'eşi benzeri görülmemiş, görülmedik',
+            etymology: 'un- (olumsuz) + precede (önce gelmek) + -ed → daha önce hiç yaşanmamış.',
+            mnemonic: 'PRECEDE (önce gelmek) → UN-precedented: Daha önce emsali (precedent) olmayan!',
+            collocations: ['at an unprecedented rate', 'unprecedented scale', 'unprecedented levels'],
+            synonyms: ['unparalleled', 'extraordinary', 'novel'], antonyms: ['commonplace', 'routine'],
+            exampleEn: 'Arctic glaciers are melting at an [[unprecedented]] rate, {{whereas}} Antarctic ice shelves show regional variations.',
+            exampleTr: 'Arktik buzulları eşi benzeri görülmemiş bir hızla erirken, Antarktika buz sahanlıkları bölgesel farklılıklar göstermektedir.'
+          },
+          {
+            word: 'discrepancy', pos: 'noun', ipa: '/dɪˈskrep.ən.si/', tr: 'tutarsızlık, uyuşmazlık, fark',
+            etymology: 'Lat. dis- (ayrı) + crepare (çatlamak/ses çıkarmak) → akortsuz, uyumsuz ses.',
+            mnemonic: 'DİSK (dis) + KREP: İki verinin arası çatlak, birbirini tutmayan TUTARSIZLIK.',
+            collocations: ['a discrepancy between X and Y', 'explain the discrepancy', 'significant discrepancy'],
+            synonyms: ['inconsistency', 'divergence', 'mismatch'], antonyms: ['consistency', 'harmony'],
+            exampleEn: 'The satellite sensors recorded a clear [[discrepancy]]; {{nonetheless}}, the core climate model remained valid.',
+            exampleTr: 'Uydu sensörleri belirgin bir tutarsızlık kaydetti; yine de temel iklim modeli geçerliliğini korudu.'
+          },
+          {
+            word: 'plausible', pos: 'adj', ipa: '/ˈplɔː.zə.bəl/', tr: 'makul, akla yatkın, inandırıcı',
+            etymology: 'Lat. plaudere (alkışlamak) → alkışlanmaya, kabul edilmeye değer.',
+            mnemonic: 'APPLAUSE (alkış) ile aynı kökten: Alkışı hak eden, AKLA YATKIN (plausible) açıklama.',
+            collocations: ['a plausible explanation', 'seem plausible', 'plausible hypothesis'],
+            synonyms: ['credible', 'reasonable', 'tenable'], antonyms: ['implausible', 'absurd'],
+            exampleEn: '{{Even though}} the hypothesis sounded [[plausible]], laboratory trials failed to confirm it.',
+            exampleTr: 'Hipotez kulağa makul gelmesine rağmen, laboratuvar deneyleri onu doğrulayamadı.'
+          },
+          {
+            word: 'hinder', pos: 'verb', ipa: '/ˈhɪn.dər/', tr: 'engellemek, sekteye uğratmak',
+            etymology: 'Eski İng. hindrian (geride tutmak, behind ile aynı kök).',
+            mnemonic: 'BEHIND (geride) → Birini geride tutmak, ilerlemesini ENGELLEMEK (hinder).',
+            collocations: ['hinder progress', 'hinder the development of', 'severely hinder'],
+            synonyms: ['impede', 'obstruct', 'hamper'], antonyms: ['facilitate', 'promote'],
+            exampleEn: '{{In spite of}} budget cuts that [[hinder]] field research, scientists published the dataset on time.',
+            exampleTr: 'Saha araştırmalarını engelleyen bütçe kesintilerine rağmen, bilim insanları veri setini zamanında yayımladı.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'YÖKDİL sınavında her dönem en az 4–6 soru Zıtlık Bağlaçlarından gelir. En kritik kural: Bağlaçtan sonra TAM CÜMLE (S+V) mi yoksa İSİM ÖBEĞİ (Noun Phrase) mi geldiğine bakmaktır.',
+          rules: [
+            { structure: 'Although / Even though / Though + S + V', usage: 'Tam cümle alır (-e rağmen).', example: 'Although it rained heavily, the experiment continued.', trap: 'Although + Noun Phrase KULLANILMAZ!' },
+            { structure: 'Despite / In spite of + Noun / V-ing', usage: 'Sadece isim öbeği veya V-ing alır (-e rağmen).', example: 'Despite the heavy rain, the experiment continued.', trap: 'Despite OF diye bir yapı YOKTUR! ("Despite the fact that" tam cümle alabilir).' },
+            { structure: 'Whereas / While + S + V', usage: 'İki farklı özne/durum arasında doğrudan karşılaştırma (-iken).', example: 'Solar energy is renewable, whereas coal is finite.', trap: 'Özneler arası zıtlık (A vs B) arayın.' },
+            { structure: 'However / Nonetheless / Nevertheless', usage: 'İki ayrı cümleyi bağlar (Bununla birlikte, yine de). Genellikle noktalı virgül (;) veya nokta (.) sonrası gelir.', example: 'The cost is high; nonetheless, the yield is promising.', trap: 'Virgülle iki bağımsız cümleyi tek başına bağlayamaz.' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: '___ the substantial rise in funding, the research team could not complete the prototype.', answer: 'Despite', alternatives: ['In spite of'], hint: 'Boşluktan sonra "the substantial rise" (isim öbeği) geliyor, fiil yok!', explanation: 'İsim öbeği (Noun Phrase) önünde "Despite" veya "In spite of" kullanılır.' },
+          { sentence: '___ the initial findings seemed plausible, further scrutiny revealed major errors.', answer: 'Although', alternatives: ['Even though', 'Though'], hint: 'Boşluktan sonra özne + fiil (findings seemed) var.', explanation: 'Tam cümle (Clause) ile zıtlık kurmak için "Although / Even though" kullanılır.' },
+          { sentence: 'Wind turbines require vast land areas, ___ nuclear plants generate high power in compact spaces.', answer: 'whereas', alternatives: ['while'], hint: 'Rüzgar türbinleri ile nükleer santraller doğrudan karşılaştırılıyor.', explanation: 'İki farklı öznenin zıt özelliklerini kıyaslarken "whereas / while" kullanılır.' },
+          { sentence: 'Cold temperatures severely hinder battery life; ___, electric vehicles are gaining popularity in Norway.', answer: 'nonetheless', alternatives: ['nevertheless', 'however'], hint: 'Noktalı virgül (;) ve virgül (,) arasında "yine de" anlamı.', explanation: 'İki bağımsız cümle arasında "yine de / buna rağmen" geçişi için "nonetheless / nevertheless / however" kullanılır.' }
+        ],
+        passage: {
+          title: 'Mitigating Climate Extremes Through Geoengineering',
+          text: 'Global temperatures have risen at an [[unprecedented]] rate over the past three decades. {{Although}} renewable energy adoption has shown [[substantial]] growth worldwide, carbon emissions continue to climb. Some climatologists propose stratospheric aerosol injection as a [[plausible]] method to [[mitigate]] extreme warming by reflecting sunlight back into space. {{Despite}} its theoretical appeal, critics warn that uneven cooling could disrupt monsoon patterns. Recent simulations revealed a notable [[discrepancy]] between regional rainfall models; {{nonetheless}}, advocates argue that controlled small-scale trials should proceed. Public skepticism and strict international treaties currently [[hinder]] outdoor testing, {{whereas}} computer-based climate modeling receives widespread institutional support.',
+          sentencesTr: [
+            'Küresel sıcaklıklar son otuz yılda eşi benzeri görülmemiş bir hızla arttı.',
+            'Yenilenebilir enerji benimsenmesi dünya genelinde kayda değer bir büyüme göstermiş olmasına rağmen, karbon emisyonları tırmanmaya devam ediyor.',
+            'Bazı iklim bilimciler, güneş ışığını uzaya geri yansıtarak aşırı ısınmayı hafifletmek için makul bir yöntem olarak stratosferik aerosol enjeksiyonunu önermektedir.',
+            'Teorik cazibesine rağmen eleştirmenler, dengesiz soğumanın muson düzenlerini bozabileceği konusunda uyarıyor.',
+            'Son simülasyonlar bölgesel yağış modelleri arasında kayda değer bir tutarsızlık ortaya çıkardı; yine de savunucular kontrollü küçük ölçekli denemelerin devam etmesi gerektiğini öne sürüyor.',
+            'Kamuoyu şüpheciliği ve katı uluslararası anlaşmalar şu anda açık hava testlerini engellerken, bilgisayar tabanlı iklim modellemesi geniş kurumsal destek görmektedir.'
+          ],
+          grammarNotes: {
+            'Although': 'Tam cümle alan zıtlık bağlacı (-e rağmen). "adoption has shown" (S+V).',
+            'Despite': 'İsim öbeği alan zıtlık edatı (-e rağmen). "its theoretical appeal" (Noun Phrase).',
+            'nonetheless': 'Noktalı virgül sonrası cümle zarfı (yine de / buna rağmen).',
+            'whereas': 'İki özneyi (outdoor testing vs. computer-based modeling) karşılaştıran zıtlık bağlacı (-iken).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. According to the passage, why do critics oppose stratospheric aerosol injection?',
+            options: ['A) It is far too expensive compared to solar energy.', 'B) It might interfere with regional monsoon systems due to uneven cooling.', 'C) It has already failed in large-scale outdoor experiments.', 'D) Computer simulations have proven it completely impossible.', 'E) It increases carbon emissions in the upper atmosphere.'],
+            correctIndex: 1,
+            explanation: 'Paragrafta "critics warn that uneven cooling could disrupt monsoon patterns" ifadesi doğrudan B şıkkını ("interfere with regional monsoon systems") destekler. Diğer şıklar metinde geçmeyen çeldiricilerdir.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The word "hinder" in the final sentence is closest in meaning to _____.',
+            options: ['A) accelerate', 'B) justify', 'C) obstruct', 'D) verify', 'E) replicate'],
+            correctIndex: 2,
+            explanation: '"Hinder" (engellemek, sekteye uğratmak) fiilinin YÖKDİL sınavındaki en sık eş anlamlısı "obstruct / impede" (C) seçeneğidir. Accelerate (hızlandırmak) zıt anlamlı çeldiricidir.'
+          },
+          {
+            type: 'mcq',
+            q: '3. _____ the clear discrepancy in rainfall simulations, proponents still favor small-scale field trials.',
+            options: ['A) Although', 'B) Whereas', 'C) Because', 'D) Despite', 'E) Unless'],
+            correctIndex: 3,
+            explanation: 'Boşluktan sonra "the clear discrepancy in rainfall simulations" bir isim öbeğidir (fiil yoktur). Zıtlık anlamı ve isim öbeği yapısı nedeniyle tek doğru cevap D (Despite) şıkkıdır.'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Paragrafa göre bilgisayar tabanlı iklim modellemesi ile açık hava testleri arasındaki temel fark nedir? (İngilizce veya Türkçe 1 kısa cümle yazın)',
+            acceptableAnswers: ['support', 'destek', 'hinder', 'engel', 'treaties', 'skepticism'],
+            sampleAnswer: 'Açık hava testleri kamuoyu şüpheciliği ve anlaşmalarca engellenirken, bilgisayar modellemesi geniş kurumsal destek görmektedir.',
+            explanation: 'Son cümledeki "whereas" yapısı bu iki yaklaşımı zıtlaştırır: Outdoor testing is hindered, whereas computer modeling receives widespread support.'
+          }
+        ]
+      },
+      {
+        id: 'day-2',
+        dayLabel: 'Gün 2',
+        title: 'Sebep-Sonuç Bağlaçları & Nörolojik Sağlık',
+        grammarTopic: 'Sebep-Sonuç Bağlaçları (Due to, Consequently, Hence, Thereby)',
+        domain: 'Sağlık / Fen',
+        words: [
+          {
+            word: 'exacerbate', pos: 'verb', ipa: '/ɪɡˈzæs.ə.beɪt/', tr: 'kötüleştirmek, şiddetlendirmek',
+            etymology: 'Lat. ex- (tamamen) + acerbus (acı, sert) → acıyı daha da artırmak.',
+            mnemonic: 'EX (eski) + ACER (acı): Eski bir yarayı/sorunu daha da ACITIP KÖTÜLEŞTİRMEK.',
+            collocations: ['exacerbate the problem', 'exacerbate symptoms', 'exacerbate inequality'],
+            synonyms: ['worsen', 'aggravate', 'intensify'], antonyms: ['alleviate', 'mitigate'],
+            exampleEn: '{{Due to}} chronic sleep deprivation, cortisol levels rise and [[exacerbate]] inflammatory responses.',
+            exampleTr: 'Kronik uyku yoksunluğu nedeniyle kortizol seviyeleri yükselir ve iltihabi tepkileri kötüleştirir.'
+          },
+          {
+            word: 'induce', pos: 'verb', ipa: '/ɪnˈdjuːs/', tr: 'tetiklemek, yol açmak, neden olmak',
+            etymology: 'Lat. in- (içine) + ducere (yönlendirmek) → bir duruma sürüklemek.',
+            mnemonic: 'IN (içine) + DUCE (çekmek): Bir kimyasalın uyku veya stres durumunu TETİKLEMESİ.',
+            collocations: ['induce stress', 'drug-induced', 'induce a reaction'],
+            synonyms: ['trigger', 'provoke', 'bring about'], antonyms: ['prevent', 'suppress'],
+            exampleEn: 'Prolonged blue-light exposure can [[induce]] melatonin suppression, {{thereby}} disrupting circadian rhythms.',
+            exampleTr: 'Uzun süreli mavi ışığa maruz kalmak melatonin baskılanmasını tetikleyebilir, böylece sirkadiyen ritimleri bozar.'
+          },
+          {
+            word: 'viable', pos: 'adj', ipa: '/ˈvaɪ.ə.bəl/', tr: 'uygulanabilir, yaşayabilir, geçerli',
+            etymology: 'Fr. vie (hayat, Lat. vita) → yaşama/başarı şansı olan.',
+            mnemonic: 'VİTA (hayat) → Hayatta kalabilecek kadar sağlam, UYGULANABİLİR (viable) çözüm.',
+            collocations: ['a viable alternative', 'economically viable', 'viable option'],
+            synonyms: ['feasible', 'workable', 'practical'], antonyms: ['unfeasible', 'impossible'],
+            exampleEn: 'The compound proved toxic; {{consequently}}, researchers had to seek a more [[viable]] therapeutic agent.',
+            exampleTr: 'Bileşik toksik çıktı; sonuç olarak araştırmacılar daha uygulanabilir bir tedavi ajanı aramak zorunda kaldı.'
+          },
+          {
+            word: 'deteriorate', pos: 'verb', ipa: '/dɪˈtɪə.ri.ə.reɪt/', tr: 'bozulmak, kötüye gitmek',
+            etymology: 'Lat. deterior (daha kötü) → zamanla kalitesini yitirmek.',
+            mnemonic: 'DE-TERROR: Durumun giderek TERROR (korkunç) hale gelmesi, BOZULMASI.',
+            collocations: ['deteriorate rapidly', 'cognitive functions deteriorate', 'deteriorating conditions'],
+            synonyms: ['decline', 'degrade', 'worsen'], antonyms: ['improve', 'recover'],
+            exampleEn: 'Without regular neuro-rehabilitation, motor skills [[deteriorate]]; {{hence}}, early intervention is vital.',
+            exampleTr: 'Düzenli nöro-rehabilitasyon olmadan motor beceriler bozulur; bu nedenle erken müdahale hayati önem taşır.'
+          },
+          {
+            word: 'attribute', pos: 'verb', ipa: '/əˈtrɪb.juːt/', tr: 'atfetmek, -e bağlamak (attribute X to Y)',
+            etymology: 'Lat. ad- (-e) + tribuere (vermek) → bir sonucu bir nedene bağlamak.',
+            mnemonic: 'ATTRIBUTE X TO Y: Başarıyı veya hatayı bir sebebe BAĞLAMAK (YÖKDİL’in favori "to" edatlı fiili!).',
+            collocations: ['attribute X to Y', 'be attributed to', 'widely attributed to'],
+            synonyms: ['ascribe to', 'credit to', 'link to'], antonyms: ['disconnect from'],
+            exampleEn: 'Scientists [[attribute]] the memory decline to vascular damage {{because of}} high blood pressure.',
+            exampleTr: 'Bilim insanları hafıza gerilemesini yüksek tansiyon nedeniyle oluşan damar hasarına bağlamaktadır.'
+          },
+          {
+            word: 'trigger', pos: 'verb', ipa: '/ˈtrɪɡ.ər/', tr: 'tetiklemek, başlatmak',
+            etymology: 'Felemenkçe trekker (tetik) → silahın tetiğini çekip zincirleme olayı başlatmak.',
+            mnemonic: 'Silahın TETİĞİ (trigger) → Bir reaksiyonu anında BAŞLATMAK.',
+            collocations: ['trigger a chain reaction', 'trigger an immune response', 'trigger migraines'],
+            synonyms: ['spark', 'initiate', 'induce'], antonyms: ['halt', 'inhibit'],
+            exampleEn: 'Sudden barometric drops may [[trigger]] severe headaches, {{therefore}} sensitive patients track weather alerts.',
+            exampleTr: 'Ani barometrik düşüşler şiddetli baş ağrılarını tetikleyebilir, bu yüzden hassas hastalar hava uyarılarını takip eder.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'Sebep-Sonuç bağlaçlarında iki şeye dikkat edin: (1) Sebep mi yoksa Sonuç mu boşluktan sonra geliyor? (2) İsim öbeği mi, Tam cümle mi, yoksa V-ing mi?',
+          rules: [
+            { structure: 'Due to / Owing to / Because of + Noun', usage: 'Sebep bildirir (-den dolayı). Sadece isim öbeği alır.', example: 'Due to high humidity, the sample degraded.', trap: 'Due to + S + V KULLANILMAZ!' },
+            { structure: 'Consequently / Therefore / Hence / Thus', usage: 'Sonuç bildirir (Sonuç olarak, bu nedenle).', example: 'The sensor failed; consequently, data was lost.', trap: 'Sebep cümlesinin başına değil, SONUÇ cümlesinin başına gelir.' },
+            { structure: 'Thereby + V-ing', usage: 'Böylece / bu suretle (+ V-ing alır!). YÖKDİL’de çok popülerdir.', example: 'It blocks the enzyme, thereby reducing pain.', trap: 'Thereby arkasından neredeyse daima V-ing gelir.' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: 'The new filter removes heavy metals, ___ making the water safe for consumption.', answer: 'thereby', alternatives: ['thus'], hint: 'Virgülden sonra "making" (V-ing) geliyor!', explanation: '"Thereby + V-ing" (böylece ... yaparak) akademik İngilizcede sonuç bildiren en tipik kalıptır.' },
+          { sentence: '___ the rapid mutation of the virus, the older vaccine became less effective.', answer: 'Due to', alternatives: ['Owing to', 'Because of'], hint: 'Boşluktan sonra "the rapid mutation" (isim öbeği) var.', explanation: 'İsim öbeği ile sebep belirtmek için "Due to / Owing to / Because of" kullanılır.' },
+          { sentence: 'Brain cells were deprived of oxygen; ___, permanent tissue damage occurred.', answer: 'consequently', alternatives: ['therefore', 'hence', 'thus'], hint: 'Noktalı virgül sonrası sonuç cümlesi (sonuç olarak).', explanation: 'İkinci cümle birinci cümlenin sonucudur: "consequently / therefore / hence".' },
+          { sentence: 'Doctors often ___ chronic fatigue to iron deficiency.', answer: 'attribute', alternatives: ['ascribe'], hint: 'Günün kelimesi: "... to" edatı ile kullanılan "bağlamak/atfetmek" fiili.', explanation: '"Attribute X to Y" (X’i Y’ye bağlamak) YÖKDİL’de sık sorulan bir kalıptır.' }
+        ],
+        passage: {
+          title: 'How Chronic Stress Reshapes Neural Architecture',
+          text: 'Modern urban lifestyles expose individuals to relentless psychological pressure. {{Due to}} persistent activation of the stress axis, elevated glucocorticoids can [[induce]] structural changes in the hippocampus, a brain region essential for memory. Over time, neural connections begin to [[deteriorate]], {{thereby}} impairing learning capacity. Neurologists frequently [[attribute]] accelerated cognitive aging to this biochemical cascade. Furthermore, poor sleep hygiene can [[exacerbate]] existing anxiety disorders and [[trigger]] systemic inflammation. {{Consequently}}, pharmacological treatments alone rarely offer a long-term solution. Researchers now emphasize cognitive behavioral therapy combined with aerobic exercise as a [[viable]] strategy; {{hence}}, clinics are integrating lifestyle interventions into standard neurological care.',
+          sentencesTr: [
+            'Modern şehir yaşam tarzları bireyleri amansız bir psikolojik baskıya maruz bırakmaktadır.',
+            'Stres ekseninin sürekli aktive olması nedeniyle, yükselen glukokortikoidler hafıza için temel bir beyin bölgesi olan hipokampusta yapısal değişiklikleri tetikleyebilir.',
+            'Zamanla sinirsel bağlantılar bozulmaya başlar, böylece öğrenme kapasitesini zayıflatır.',
+            'Nörologlar hızlanmış bilişsel yaşlanmayı sıklıkla bu biyokimyasal zincire bağlamaktadır.',
+            'Dahası, zayıf uyku hijyeni mevcut kaygı bozukluklarını kötüleştirebilir ve sistemik iltihaplanmayı tetikleyebilir.',
+            'Sonuç olarak, tek başına farmakolojik tedaviler nadiren uzun vadeli bir çözüm sunar.',
+            'Araştırmacılar artık aerobik egzersizle birleştirilmiş bilişsel davranışçı terapiyi uygulanabilir bir strateji olarak vurgulamaktadır; bu nedenle klinikler yaşam tarzı müdahalelerini standart nörolojik bakıma entegre etmektedir.'
+          ],
+          grammarNotes: {
+            'Due to': 'İsim öbeği alan sebep bağlacı (-den dolayı).',
+            'thereby': 'Böylece / bu yolla (+ V-ing: impairing).',
+            'Consequently': 'Sonuç cümlesini başlatan zarf (Sonuç olarak).',
+            'hence': 'Noktalı virgül sonrası sonuç zarfı (bu nedenle).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. What is the primary role of the hippocampus mentioned in the passage?',
+            options: ['A) Regulating systemic inflammation', 'B) Supporting memory functions', 'C) Producing pharmacological agents', 'D) Controlling aerobic capacity', 'E) Suppressing urban noise'],
+            correctIndex: 1,
+            explanation: 'Metinde "the hippocampus, a brain region essential for memory" ifadesi doğrudan B şıkkını verir.'
+          },
+          {
+            type: 'mcq',
+            q: '2. Which word in the passage means "practical and capable of working successfully"?',
+            options: ['A) relentless', 'B) persistent', 'C) systemic', 'D) viable', 'E) elevated'],
+            correctIndex: 3,
+            explanation: '"Viable" (uygulanabilir, geçerli) kelimesi "practical and capable of working successfully" tanımının tam karşılığıdır.'
+          },
+          {
+            type: 'mcq',
+            q: '3. Elevated stress hormones damage neural pathways, _____ reducing memory retention.',
+            options: ['A) despite', 'B) although', 'C) thereby', 'D) due to', 'E) whereas'],
+            correctIndex: 2,
+            explanation: 'Virgülden sonra "reducing" (V-ing) gelmiştir ve sonuç bildirmektedir. Doğru yapı "thereby + V-ing" (C) şıkkıdır.'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Neden tek başına ilaç tedavisi uzun vadeli çözüm sunmaz ve bunun yerine ne önerilmektedir?',
+            acceptableAnswers: ['exercise', 'therapy', 'egzersiz', 'terapi', 'lifestyle', 'yaşam tarzı'],
+            sampleAnswer: 'Stres ve uyku bozukluğu çok yönlü etki yaptığı için, aerobik egzersizle birleştirilmiş bilişsel davranışçı terapi (yaşam tarzı müdahaleleri) önerilmektedir.',
+            explanation: 'Metnin son iki cümlesinde "pharmacological treatments alone rarely offer a long-term solution" denilip CBT + aerobic exercise önerilmektedir.'
+          }
+        ]
+      },
+      {
+        id: 'day-3',
+        dayLabel: 'Gün 3',
+        title: 'Relative Clauses & Kısaltmalar + Teknoloji',
+        grammarTopic: 'Relative Clauses & Reduction (V-ing / V3 Kısaltmaları)',
+        domain: 'Mühendislik / Fen',
+        words: [
+          {
+            word: 'comprise', pos: 'verb', ipa: '/kəmˈpraɪz/', tr: 'içermek, -den oluşmak',
+            etymology: 'Lat. com- (birlikte) + prehendere (kavramak) → bütün parçaları içine almak.',
+            mnemonic: 'COM (birlikte) + PRIZE: Bir paketin içindeki tüm ödülleri İÇERMEK. (Dikkat: Aktifken "of" almaz!)',
+            collocations: ['comprise three components', 'be comprised of', 'comprise the majority of'],
+            synonyms: ['consist of', 'encompass', 'include'], antonyms: ['exclude'],
+            exampleEn: 'The alloy, {{which comprises}} titanium and aluminum, resists extreme heat.',
+            exampleTr: 'Titanyum ve alüminyumdan oluşan alaşım, aşırı ısıya dayanır.'
+          },
+          {
+            word: 'susceptible', pos: 'adj', ipa: '/səˈsep.tə.bəl/', tr: 'hassas, savunmasız, yatkın (to)',
+            etymology: 'Lat. sub- (altından) + capere (almak) → dış etkiyi kolayca içine alan.',
+            mnemonic: 'SUSCEPTIBLE TO: Virüse veya saldırıya AÇIK/YATKIN olmak ("to" edatıyla ezberle!).',
+            collocations: ['susceptible to corrosion', 'highly susceptible to', 'susceptible to cyberattacks'],
+            synonyms: ['vulnerable', 'prone', 'sensitive'], antonyms: ['immune', 'resistant'],
+            exampleEn: 'Networks {{lacking}} encryption are highly [[susceptible]] to unauthorized intrusion.',
+            exampleTr: 'Şifrelemeye sahip olmayan ağlar, yetkisiz erişime karşı oldukça savunmasızdır.'
+          },
+          {
+            word: 'harness', pos: 'verb', ipa: '/ˈhɑː.nəs/', tr: 'faydalanmak, kontrol altına alıp kullanmak',
+            etymology: 'Eski Fr. harneis (at koşumu) → vahşi bir gücü koşuma vurup işe yarar hale getirmek.',
+            mnemonic: 'Atı koşuma vurmak (HARNESS) → Güneş/rüzgar gibi doğal gücü KONTROL EDİP KULLANMAK.',
+            collocations: ['harness solar energy', 'harness the power of', 'harness AI'],
+            synonyms: ['utilize', 'exploit', 'tap into'], antonyms: ['waste', 'neglect'],
+            exampleEn: 'Turbines {{designed}} to [[harness]] tidal currents operate continuously beneath the surface.',
+            exampleTr: 'Gelgit akıntılarından faydalanmak üzere tasarlanan türbinler yüzeyin altında kesintisiz çalışır.'
+          },
+          {
+            word: 'proliferate', pos: 'verb', ipa: '/prəˈlɪf.ər.eɪt/', tr: 'hızla çoğalmak, yayılmak',
+            etymology: 'Lat. proles (yavru/döl) + ferre (taşımak) → hızla üremek.',
+            mnemonic: 'PRO (ileri) + LIFE (hayat): Hayatın/cihazların mantar gibi HIZLA ÇOĞALMASI.',
+            collocations: ['proliferate rapidly', 'smart devices proliferate', 'nuclear proliferation'],
+            synonyms: ['multiply', 'expand rapidly', 'mushroom'], antonyms: ['dwindle', 'shrink'],
+            exampleEn: 'Low-cost sensors {{that}} [[proliferate]] across smart cities generate massive data streams.',
+            exampleTr: 'Akıllı şehirlerde hızla çoğalan düşük maliyetli sensörler devasa veri akışları üretir.'
+          },
+          {
+            word: 'intricate', pos: 'adj', ipa: '/ˈɪn.trɪ.kət/', tr: 'karmaşık, girift, ince detaylı',
+            etymology: 'Lat. in- (içinde) + tricae (düğüm/engel) → ince düğümlerle örülü.',
+            mnemonic: 'İNCE + TRICK (numara): İnce detaylarla dolu KARMAŞIK (intricate) mikroçip tasarımı.',
+            collocations: ['an intricate network', 'intricate design', 'intricate mechanism'],
+            synonyms: ['complex', 'elaborate', 'sophisticated'], antonyms: ['simple', 'straightforward'],
+            exampleEn: 'Engineers examined the [[intricate]] circuitry {{embedded}} inside the quantum processor.',
+            exampleTr: 'Mühendisler kuantum işlemcinin içine gömülü karmaşık devreleri inceledi.'
+          },
+          {
+            word: 'obsolete', pos: 'adj', ipa: '/ˌɒb.səlˈiːt/', tr: 'modası geçmiş, kullanımdan kalkmış',
+            etymology: 'Lat. obsolescere (aşınmak, artık büyümemek).',
+            mnemonic: 'OB-SO-LATE (çok geç kalmış!): Çağın gerisinde kalıp KULLANIMDAN KALKMIŞ (obsolete).',
+            collocations: ['become obsolete', 'render obsolete', 'obsolete technology'],
+            synonyms: ['outdated', 'antiquated', 'archaic'], antonyms: ['cutting-edge', 'modern'],
+            exampleEn: 'Magnetic storage tapes, {{once used}} by every lab, have largely become [[obsolete]].',
+            exampleTr: 'Bir zamanlar her laboratuvar tarafından kullanılan manyetik depolama bantları büyük ölçüde kullanımdan kalktı.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'Relative Clause kısaltmaları (Reduction) YÖKDİL cümle tamamlama ve boşluk doldurma sorularının omurgasıdır. Kısaltılan isim eylemi YAPIYORSA V-ing (Aktif), eylemden ETKİLENİYORSA V3 (Pasif) kullanılır.',
+          rules: [
+            { structure: 'Noun + V-ing (Aktif Kısaltma)', usage: 'which/that + active verb yerine kullanılır.', example: 'Devices consuming less power... (= which consume)', trap: 'İsim + V-ing gördüğünde "... yapan" diye çevir.' },
+            { structure: 'Noun + V3 (Pasif Kısaltma)', usage: 'which/that + be + V3 yerine kullanılır.', example: 'Materials exposed to radiation... (= which are exposed)', trap: 'Arkasında "by / in / to" varsa pasif (V3) olma ihtimali çok yüksektir.' },
+            { structure: 'Non-defining (, which ...)', usage: 'İki virgül arasında ek bilgi verir. "that" KULLANILAMAZ!', example: 'Graphene, which is one atom thick, is ultra-strong.', trap: 'Virgülden sonra ASLA "that" seçme!' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: 'Solar panels ___ on orbital satellites can harness uninterrupted sunlight.', answer: 'mounted', alternatives: ['installed', 'placed'], hint: 'Pasif kısaltma (monte edilen): mount fiilinin V3 hali.', explanation: 'Paneller monte edilme eyleminden etkilendiği için pasif kısaltma "mounted" (V3) kullanılır.' },
+          { sentence: 'Algorithms ___ vast datasets often reveal hidden patterns.', answer: 'analyzing', alternatives: ['processing'], hint: 'Aktif kısaltma (analiz eden): analyze fiilinin V-ing hali.', explanation: 'Algoritmalar analiz etme eylemini kendisi yaptığı için aktif kısaltma "analyzing" (V-ing) kullanılır.' },
+          { sentence: 'Quantum computing, ___ relies on qubits, could render older encryption obsolete.', answer: 'which', alternatives: [], hint: 'Virgülden sonra "that" gelmez!', explanation: 'Non-defining relative clause (virgül sonrası) için "that" değil "which" kullanılır.' },
+          { sentence: 'Unprotected microchips are highly ___ to electrostatic discharge.', answer: 'susceptible', alternatives: ['vulnerable'], hint: 'Günün kelimesi: "... to" ile kullanılan "hassas/savunmasız" sıfatı.', explanation: '"Susceptible to" (bir şeye karşı hassas/savunmasız) YÖKDİL’in temel sıfat-edat kalıbıdır.' }
+        ],
+        passage: {
+          title: 'The Rise of Self-Healing Nanomaterials',
+          text: 'Modern aerospace systems [[comprise]] thousands of [[intricate]] components {{operating}} under extreme thermal stress. Conventional alloys, {{which}} were once the industry standard, are gradually becoming [[obsolete]] as engineers demand lighter alternatives. Today, researchers [[harness]] bio-inspired chemistry to design polymers {{embedded}} with microscopic healing capsules. When tiny fractures appear in a wing surface, these capsules rupture and release a liquid resin {{that}} solidifies on contact with air. Although such smart coatings [[proliferate]] across aviation labs, they remain [[susceptible]] to intense ultraviolet degradation over decades of flight. Consequently, materials scientists {{working}} on next-generation spacecraft are adding ceramic nanoparticles to shield the polymer matrix.',
+          sentencesTr: [
+            'Modern havacılık sistemleri, aşırı termal stres altında çalışan binlerce karmaşık bileşenden oluşmaktadır.',
+            'Bir zamanlar endüstri standardı olan geleneksel alaşımlar, mühendisler daha hafif alternatifler talep ettikçe giderek kullanımdan kalkmaktadır.',
+            'Günümüzde araştırmacılar, mikroskobik iyileştirici kapsüllerle gömülü polimerler tasarlamak için biyolojiden esinlenen kimyadan faydalanmaktadır.',
+            'Bir kanat yüzeyinde minik çatlaklar belirdiğinde, bu kapsüller patlar ve havayla temas ettiğinde katılaşan sıvı bir reçine salgılar.',
+            'Bu tür akıllı kaplamalar havacılık laboratuvarlarında hızla çoğalsa da, on yıllar süren uçuşlarda yoğun ultraviyole bozulmasına karşı hâlâ savunmasızdırlar.',
+            'Sonuç olarak, yeni nesil uzay araçları üzerinde çalışan malzeme bilimciler, polimer matrisini korumak için seramik nanoparçacıklar eklemektedir.'
+          ],
+          grammarNotes: {
+            'operating': 'Aktif Relative Clause kısaltması (= which operate: çalışan).',
+            'which': 'Virgül sonrası Non-defining Relative Pronoun (that kullanılamaz).',
+            'embedded': 'Pasif Relative Clause kısaltması (= which are embedded: gömülü olan).',
+            'working': 'Aktif Relative Clause kısaltması (= who are working: çalışan).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. How do the microscopic capsules repair fractures in the polymer?',
+            options: ['A) By absorbing ultraviolet radiation', 'B) By bursting and releasing a resin that hardens in air', 'C) By melting conventional alloys together', 'D) By cooling the thermal stress automatically', 'E) By replacing ceramic nanoparticles'],
+            correctIndex: 1,
+            explanation: '"these capsules rupture and release a liquid resin that solidifies on contact with air" ifadesi B şıkkıyla birebir örtüşür.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The word "obsolete" in the passage is closest in meaning to _____.',
+            options: ['A) essential', 'B) outdated', 'C) durable', 'D) abundant', 'E) flexible'],
+            correctIndex: 1,
+            explanation: '"Obsolete" (modası geçmiş, kullanımdan kalkmış) = "outdated" (B).'
+          },
+          {
+            type: 'mcq',
+            q: '3. Composite wings _____ with ceramic shields can resist solar radiation much longer.',
+            options: ['A) reinforcing', 'B) reinforce', 'C) reinforced', 'D) to reinforcing', 'E) having reinforce'],
+            correctIndex: 2,
+            explanation: 'Kanatlar seramik kalkanlarla "güçlendirilen" (pasif) konumda olduğundan V3 kısaltması "reinforced" (C) doğrudur.'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Akıllı kaplamaların en büyük zayıflığı nedir ve bilim insanları bunu nasıl çözüyor?',
+            acceptableAnswers: ['ultraviolet', 'uv', 'ceramic', 'seramik', 'nanoparticles'],
+            sampleAnswer: 'Yoğun ultraviyole bozulmasına karşı savunmasızdırlar; bunu çözmek için seramik nanoparçacıklar eklenmektedir.',
+            explanation: 'Son iki cümlede UV degradation zayıflığı ve ceramic nanoparticles çözümü verilmiştir.'
+          }
+        ]
+      },
+      {
+        id: 'day-4',
+        dayLabel: 'Gün 4',
+        title: 'Zaman Uyumu & Akademik Passive Voice',
+        grammarTopic: 'Zaman Uyumu & Akademik Passive (Has been shown, Had been...)',
+        domain: 'Fen & Biyoloji',
+        words: [
+          {
+            word: 'corroborate', pos: 'verb', ipa: '/kəˈrɒb.ə.reɪt/', tr: 'doğrulamak, kanıtla desteklemek',
+            etymology: 'Lat. cor- (tamamen) + robur (meşe ağacı / güç) → bir iddiayı meşe gibi sağlamlaştırmak.',
+            mnemonic: 'ROBUST (sağlam) ile aynı kök: Yeni deneyin eski teoriyi SAĞLAMLAŞTIRIP DOĞRULAMASI.',
+            collocations: ['corroborate the findings', 'corroborate a hypothesis', 'independently corroborated'],
+            synonyms: ['confirm', 'substantiate', 'verify'], antonyms: ['refute', 'contradict'],
+            exampleEn: 'The fossil record {{has been shown}} to [[corroborate]] early evolutionary timelines.',
+            exampleTr: 'Fosil kayıtlarının erken evrimsel zaman çizelgelerini doğruladığı gösterilmiştir.'
+          },
+          {
+            word: 'discern', pos: 'verb', ipa: '/dɪˈsɜːn/', tr: 'ayırt etmek, farkına varmak, seçmek',
+            etymology: 'Lat. dis- (ayrı) + cernere (elemek/ayırmak) → ince farkı seçip çıkarmak.',
+            mnemonic: 'DİS (ayrı) + CERN (fizik laboratuvarı): CERN’deki fizikçilerin atom altı parçacıkları AYIRT ETMESİ.',
+            collocations: ['discern a pattern', 'difficult to discern', 'discern the difference'],
+            synonyms: ['distinguish', 'detect', 'perceive'], antonyms: ['overlook', 'miss'],
+            exampleEn: 'Before telescopes {{were invented}}, astronomers could not [[discern]] Jupiter’s moons.',
+            exampleTr: 'Teleskoplar icat edilmeden önce gökbilimciler Jüpiter’in uydularını ayırt edemiyordu.'
+          },
+          {
+            word: 'fluctuate', pos: 'verb', ipa: '/ˈflʌk.tʃu.eɪt/', tr: 'dalgalanmak, inip çıkmak',
+            etymology: 'Lat. fluctus (dalga) → deniz dalgası gibi yükselip alçalmak.',
+            mnemonic: 'FLOW / FLU (akış/dalga): Sıcaklık veya fiyat grafiğinin DALGALANMASI (fluctuate).',
+            collocations: ['fluctuate widely', 'fluctuate between X and Y', 'seasonal fluctuations'],
+            synonyms: ['vary', 'oscillate', 'shift'], antonyms: ['stabilize', 'remain constant'],
+            exampleEn: 'Atmospheric CO2 levels {{have fluctuated}} naturally for millennia, yet recent spikes are human-driven.',
+            exampleTr: 'Atmosferik CO2 seviyeleri binlerce yıldır doğal olarak dalgalanmıştır, ancak son sıçramalar insan kaynaklıdır.'
+          },
+          {
+            word: 'pervasive', pos: 'adj', ipa: '/pəˈveɪ.sɪv/', tr: 'yaygın, her yere nüfuz eden',
+            etymology: 'Lat. per- (baştan başa) + vadere (gitmek) → her köşeye yayılan.',
+            mnemonic: 'PER (her yer) + INVADE (istila etmek): Her yere sızmış, YAYGIN (pervasive) mikroplastikler.',
+            collocations: ['a pervasive issue', 'pervasive influence', 'become pervasive'],
+            synonyms: ['ubiquitous', 'widespread', 'prevalent'], antonyms: ['rare', 'localized'],
+            exampleEn: 'Microplastics {{have been detected}} as a [[pervasive]] pollutant even in deep ocean trenches.',
+            exampleTr: 'Mikroplastikler derin okyanus çukurlarında bile yaygın bir kirletici olarak tespit edilmiştir.'
+          },
+          {
+            word: 'eradicate', pos: 'verb', ipa: '/ɪˈræd.ɪ.keɪt/', tr: 'kökünü kazımak, tamamen yok etmek',
+            etymology: 'Lat. e- (dışarı) + radix (kök) → bir şeyi kökünden söküp atmak.',
+            mnemonic: 'RADİKAL (kökten) ile aynı kök: Bir hastalığın KÖKÜNÜ KAZIMAK (eradicate).',
+            collocations: ['eradicate a disease', 'eradicate poverty', 'completely eradicated'],
+            synonyms: ['eliminate', 'wipe out', 'exterminate'], antonyms: ['preserve', 'foster'],
+            exampleEn: 'Smallpox {{had been eradicated}} globally by 1980 thanks to coordinated vaccination.',
+            exampleTr: 'Çiçek hastalığının kökü koordineli aşılama sayesinde 1980 yılına kadar küresel olarak kazınmıştı.'
+          },
+          {
+            word: 'yield', pos: 'verb', ipa: '/jiːld/', tr: 'ürün/sonuç vermek, sağlamak',
+            etymology: 'Eski İng. gieldan (ödemek, karşılık vermek).',
+            mnemonic: 'Bir deneyin veya tarlanın VERİM/SONUÇ VERMESİ (yield promising results).',
+            collocations: ['yield promising results', 'yield valuable insights', 'high-yield crops'],
+            synonyms: ['produce', 'generate', 'deliver'], antonyms: ['withhold', 'consume'],
+            exampleEn: 'The five-year clinical trial {{has yielded}} crucial data on gene-editing safety.',
+            exampleTr: 'Beş yıllık klinik deney, gen düzenleme güvenliği konusunda kritik veriler sağlamıştır.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'YÖKDİL Zaman (Tense) sorularında iki altın kural vardır: (1) Zaman ipuçları (by + past → Had V3; since/over the past decade → Have/Has V3). (2) Özne cansızsa veya eylemi yapamıyorsa PASSIVE (be + V3) seçin.',
+          rules: [
+            { structure: 'By + Geçmiş Tarih → Had + V3 / Had been V3', usage: 'Geçmişteki bir tarihe kadar tamamlanmış eylem.', example: 'By 1980, the virus had been eradicated.', trap: '"In 1980" Simple Past (V2), "By 1980" Past Perfect (Had V3) ister!' },
+            { structure: 'Over the past / Since / Recently → Have/Has (been) V3', usage: 'Geçmişten bugüne uzanan süreç.', example: 'Over the last decade, AI has been integrated into medicine.', trap: 'Since + Past Simple (V2), ana cümle Present Perfect!' },
+            { structure: 'Akademik Passive (It has been shown that...)', usage: 'Bilimsel nesnellik için edilgen çatı.', example: 'New particles were discovered at the facility.', trap: 'Özne "The data / The samples / The disease" ise edilgen çatıyı kontrol et.' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: 'By the end of the 20th century, several deadly infections ___ largely eradicated.', answer: 'had been', alternatives: [], hint: '"By the end of the 20th century" + Passive (Past Perfect Passive).', explanation: 'Geçmiş bir noktaya kadar tamamlanmış edilgen eylem için "had been + V3" kullanılır.' },
+          { sentence: 'Over the past twenty years, ocean acidity ___ significantly due to carbon uptake.', answer: 'has increased', alternatives: ['has risen'], hint: '"Over the past twenty years" → Present Perfect.', explanation: 'Son 20 yıldır devam eden süreçler Present Perfect (has/have + V3) ile ifade edilir.' },
+          { sentence: 'Multiple independent labs ___ the initial discovery with fresh DNA samples.', answer: 'corroborated', alternatives: ['have corroborated'], hint: 'Günün kelimesi: "doğrulamak/desteklemek" fiili.', explanation: 'Corroborate (doğrulamak) akademik bulguların desteklenmesi için en sık kullanılan fiildir.' },
+          { sentence: 'High-resolution microscopes allow biologists to ___ subtle cellular structures.', answer: 'discern', alternatives: ['distinguish'], hint: 'Günün kelimesi: "ayırt etmek/seçmek" fiili.', explanation: 'Discern (ayırt etmek) ince detayları fark etmek anlamında kullanılır.' }
+        ],
+        passage: {
+          title: 'Tracking Pervasive Microplastics in Marine Ecosystems',
+          text: 'Over the past two decades, microplastics {{have been recognized}} as one of the most [[pervasive]] threats to marine biodiversity. Before advanced spectroscopy {{was introduced}}, scientists struggled to [[discern]] synthetic fibers smaller than a millimeter in plankton samples. Today, longitudinal studies {{have}} [[yield|yielded]] alarming evidence: plastic concentrations [[fluctuate]] seasonally with ocean currents, yet the overall trend rises steadily. Recent deep-sea expeditions [[corroborate]] earlier models predicting that seabed sediments act as permanent sinks. Although several coastal nations {{had implemented}} bag bans by 2020, total marine debris has not declined. Biologists warn that microplastics cannot be easily [[eradicate]]d once dispersed; therefore, upstream production limits remain essential.',
+          sentencesTr: [
+            'Son yirmi yılda mikroplastikler, deniz biyoçeşitliliğine yönelik en yaygın tehditlerden biri olarak kabul edilmiştir.',
+            'Gelişmiş spektroskopi tanıtılmadan önce bilim insanları, plankton örneklerinde bir milimetreden küçük sentetik lifleri ayırt etmekte zorlanıyordu.',
+            'Bugün uzun süreli çalışmalar endişe verici kanıtlar sağlamıştır: plastik konsantrasyonları okyanus akıntılarıyla mevsimsel olarak dalgalanmakta, ancak genel eğilim istikrarlı biçimde yükselmektedir.',
+            'Son derin deniz keşifleri, deniz tabanı tortularının kalıcı depolar gibi davrandığını öngören önceki modelleri doğrulamaktadır.',
+            'Birkaç kıyı ülkesi 2020 yılına kadar poşet yasaklarını uygulamaya koymuş olmasına rağmen, toplam deniz atığı azalmamıştır.',
+            'Biyologlar, mikroplastikler bir kez dağıldıktan sonra kökünün kolayca kazınamayacağı konusunda uyarıyor; bu nedenle üretim aşamasındaki sınırlamalar elzem olmaya devam ediyor.'
+          ],
+          grammarNotes: {
+            'have been recognized': 'Present Perfect Passive ("Over the past two decades" ipucu).',
+            'was introduced': 'Simple Past Passive ("Before..." zaman bağlacıyla geçmiş zaman).',
+            'have': 'Present Perfect Active (have + V3: günümüze kadar sonuç vermiştir).',
+            'had implemented': 'Past Perfect ("by 2020" geçmişe kadar tamamlanma ipucu).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. Why did scientists previously have difficulty identifying tiny synthetic fibers?',
+            options: ['A) Plankton samples were unavailable.', 'B) Advanced spectroscopy had not yet been introduced.', 'C) Ocean currents hid all plastic waste.', 'D) Bag bans reduced plastic visibility.', 'E) Seabed sediments dissolved the fibers.'],
+            correctIndex: 1,
+            explanation: '"Before advanced spectroscopy was introduced, scientists struggled to discern synthetic fibers..." cümlesi B şıkkını doğrular.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The word "corroborate" in the passage is closest in meaning to _____.',
+            options: ['A) challenge', 'B) overlook', 'C) confirm', 'D) delay', 'E) exaggerate'],
+            correctIndex: 2,
+            explanation: '"Corroborate" (doğrulamak) = "confirm" (C).'
+          },
+          {
+            type: 'mcq',
+            q: '3. By the time the treaty took effect in 2015, millions of tons of plastic _____ into the Pacific.',
+            options: ['A) have dumped', 'B) had been dumped', 'C) are dumping', 'D) will be dumped', 'E) were dumping'],
+            correctIndex: 1,
+            explanation: '"By the time + V2 (took)" geçmişten önce tamamlanmış eylem (Past Perfect) ve plastik "dökülen" olduğu için Passive ister: "had been dumped" (B).'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Biyologlar neden üretim aşamasında (upstream) sınırlamaların gerekli olduğunu savunuyor?',
+            acceptableAnswers: ['eradicate', 'kökü', 'yok edil', 'dispersed', 'dağıl'],
+            sampleAnswer: 'Çünkü mikroplastikler doğaya bir kez dağıldıktan sonra kökünün kazınması / temizlenmesi kolay değildir.',
+            explanation: 'Son cümlede "cannot be easily eradicated once dispersed" gerekçe olarak sunulmuştur.'
+          }
+        ]
+      },
+      {
+        id: 'day-5',
+        dayLabel: 'Gün 5',
+        title: 'Modals & Akademik Hedging (Temkinli Dil)',
+        grammarTopic: 'Modals & Academic Hedging (May have, Could lead to, Must have)',
+        domain: 'Fen & Çevre',
+        words: [
+          {
+            word: 'ambiguous', pos: 'adj', ipa: '/æmˈbɪɡ.ju.əs/', tr: 'belirsiz, muğlak, iki anlamlı',
+            etymology: 'Lat. ambi- (iki yönlü) + agere (sürmek) → iki tarafa da çekilebilen.',
+            mnemonic: 'AMBİ (çift): İki farklı anlama çekilebilen MUĞLAK (ambiguous) sonuç.',
+            collocations: ['ambiguous results', 'remain ambiguous', 'ambiguous terminology'],
+            synonyms: ['vague', 'unclear', 'equivocal'], antonyms: ['explicit', 'unambiguous', 'clear'],
+            exampleEn: 'The early telemetry data {{may have been}} [[ambiguous]] due to solar interference.',
+            exampleTr: 'Erken telemetri verileri güneş kaynaklı parazit nedeniyle belirsiz olmuş olabilir.'
+          },
+          {
+            word: 'feasible', pos: 'adj', ipa: '/ˈfiː.zə.bəl/', tr: 'yapılabilir, uygulanabilir, fizibil',
+            etymology: 'Fr. faire (yapmak) → yapılabilir olan (Türkçedeki "fizibilite" buradan gelir!).',
+            mnemonic: 'FİZİBİLİTE raporu → Projenin UYGULANABİLİR (feasible) olup olmadığını ölçer.',
+            collocations: ['economically feasible', 'technically feasible', 'a feasible solution'],
+            synonyms: ['viable', 'practical', 'achievable'], antonyms: ['unfeasible', 'impractical'],
+            exampleEn: 'Desalination powered by wave energy {{could become}} economically [[feasible]] within a decade.',
+            exampleTr: 'Dalga enerjisiyle çalışan tuzdan arındırma, on yıl içinde ekonomik olarak uygulanabilir hale gelebilir.'
+          },
+          {
+            word: 'entail', pos: 'verb', ipa: '/ɪnˈteɪl/', tr: 'gerektirmek, beraberinde getirmek',
+            etymology: 'Eski Fr. entaillier (kesip bağlamak) → ayrılmaz bir şart olarak içermek.',
+            mnemonic: 'IN + TAIL (kuyruk): Kuyruğu gibi peşinden sürüklemek, BERABERİNDE GETİRMEK (entail).',
+            collocations: ['entail significant risks', 'entail substantial costs', 'entail a shift in'],
+            synonyms: ['involve', 'require', 'necessitate'], antonyms: ['exclude', 'obviate'],
+            exampleEn: 'Transitioning to hydrogen aviation {{would}} [[entail]] redesigning airport fuel infrastructure.',
+            exampleTr: 'Hidrojenli havacılığa geçiş, havalimanı yakıt altyapısının yeniden tasarlanmasını gerektirecektir.'
+          },
+          {
+            word: 'circumvent', pos: 'verb', ipa: '/ˌsɜː.kəmˈvent/', tr: 'etrafından dolanmak, aşmak, atlatmak',
+            etymology: 'Lat. circum- (etrafında) + venire (gelmek) → engelin etrafından dolaşmak.',
+            mnemonic: 'CIRCLE (çember) + VENT: Engelin etrafından çember çizip AŞMAK/ATLATMAK.',
+            collocations: ['circumvent regulations', 'circumvent a barrier', 'circumvent the limitation'],
+            synonyms: ['bypass', 'evade', 'sidestep'], antonyms: ['confront', 'comply with'],
+            exampleEn: 'Mutated bacteria {{can}} [[circumvent]] standard antibiotics by altering membrane proteins.',
+            exampleTr: 'Mutasyona uğramış bakteriler zar proteinlerini değiştirerek standart antibiyotikleri atlatabilir.'
+          },
+          {
+            word: 'resilient', pos: 'adj', ipa: '/rɪˈzɪl.jənt/', tr: 'dirençli, esnek, çabuk toparlanan',
+            etymology: 'Lat. re- (geri) + salire (sıçramak) → darbe alıp tekrar eski haline sıçrayan.',
+            mnemonic: 'RE-SILIENT: Darbe yese de geri sıçrayan DİRENÇLİ (resilient) ekosistem.',
+            collocations: ['resilient ecosystem', 'climate-resilient crops', 'highly resilient'],
+            synonyms: ['robust', 'hardy', 'adaptable'], antonyms: ['fragile', 'vulnerable'],
+            exampleEn: 'Ancient pine forests {{must have been}} remarkably [[resilient]] to survive ice-age droughts.',
+            exampleTr: 'Antik çam ormanları buzul çağı kuraklıklarından sağ çıkmak için olağanüstü dirençli olmuş olmalı.'
+          },
+          {
+            word: 'threshold', pos: 'noun', ipa: '/ˈθreʃ.həʊld/', tr: 'eşik, sınır değeri',
+            etymology: 'Eski İng. therscold (kapı eşiği).',
+            mnemonic: 'Kapı EŞİĞİ (threshold) → Bilimde bir olayın başlaması için geçilmesi gereken SINIR DEĞERİ.',
+            collocations: ['cross a threshold', 'pain threshold', 'critical threshold'],
+            synonyms: ['limit', 'tipping point', 'brink'], antonyms: ['interior'],
+            exampleEn: 'If warming crosses the 2°C [[threshold]], permafrost thawing {{might}} accelerate uncontrollably.',
+            exampleTr: 'Isınma 2°C eşiğini aşarsa, permafrost erimesi kontrolsüz biçimde hızlanabilir.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'Bilimsel makaleler kesin yargılardan kaçınır ve "Hedging" (may, might, could) kullanır. Geçmişe dair çıkarımlarda ise "Modal + have + V3" yapısı YÖKDİL’de çok sık sorulur.',
+          rules: [
+            { structure: 'Must have + V3', usage: 'Geçmişe dair güçlü çıkarım (-mış olmalı).', example: 'The species must have migrated south.', trap: 'Zorunluluk (had to) değil, GÜÇLÜ TAHMİN bildirir!' },
+            { structure: 'May / Might / Could have + V3', usage: 'Geçmişe dair olasılık (-mış olabilir).', example: 'A meteorite might have triggered the extinction.', trap: 'Akademik belirsizlik (hedging) sorularında ilk bakılacak yapı.' },
+            { structure: 'Should have + V3', usage: 'Geçmişte yapılmamış pişmanlık/eleştiri (-meliydi ama yapmadı).', example: 'Engineers should have tested the valve earlier.', trap: 'Eylemin GERÇEKLEŞMEDİĞİ anlamını taşır.' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: 'The crater’s depth suggests that the asteroid ___ have been at least ten kilometers wide.', answer: 'must', alternatives: ['might', 'may', 'could'], hint: 'Güçlü geçmiş çıkarımı (-mış olmalı).', explanation: 'Kanıta dayalı güçlü geçmiş tahmini için "must have + V3" kullanılır.' },
+          { sentence: 'Building a lunar base would ___ enormous logistical challenges.', answer: 'entail', alternatives: ['involve', 'require'], hint: 'Günün kelimesi: "beraberinde getirmek / gerektirmek".', explanation: '"Entail" (gerektirmek, beraberinde getirmek) akademik metinlerde "challenges / costs / risks" ile kullanılır.' },
+          { sentence: 'Once ecosystems cross a critical ___, recovery becomes nearly impossible.', answer: 'threshold', alternatives: ['limit'], hint: 'Günün kelimesi: "eşik / sınır değeri".', explanation: '"Cross a critical threshold" (kritik eşiği aşmak) çok sık geçen bir kalıptır.' },
+          { sentence: 'The signal was too ___ to confirm the presence of liquid water.', answer: 'ambiguous', alternatives: ['unclear', 'vague'], hint: 'Günün kelimesi: "belirsiz, muğlak".', explanation: 'Ambiguous (muğlak/belirsiz) veri ve sonuçları nitelemek için kullanılır.' }
+        ],
+        passage: {
+          title: 'Tipping Points in Coral Reef Resilience',
+          text: 'Marine biologists warn that tropical coral reefs are approaching a critical thermal [[threshold]]. Historical sediment cores indicate that ancient reefs {{must have been}} remarkably [[resilient]] to gradual climate shifts. However, today’s rapid ocean acidification {{could}} [[entail]] irreversible biodiversity loss within decades. Early satellite surveys {{may have}} produced [[ambiguous]] bleaching estimates, yet underwater drones now confirm widespread stress. To help corals [[circumvent]] heatwaves, geneticists are breeding heat-tolerant algae symbionts. While laboratory trials appear promising, scaling this intervention across vast oceans {{might not be}} economically [[feasible]] without simultaneous global emission cuts.',
+          sentencesTr: [
+            'Deniz biyologları, tropikal mercan resiflerinin kritik bir termal eşiğe yaklaştığı konusunda uyarıyor.',
+            'Tarihsel tortu çekirdekleri, antik resiflerin kademeli iklim değişimlerine karşı olağanüstü dirençli olmuş olması gerektiğini göstermektedir.',
+            'Ancak günümüzün hızlı okyanus asitlenmesi, on yıllar içinde geri döndürülemez biyoçeşitlilik kaybını beraberinde getirebilir.',
+            'Erken uydu taramaları muğlak ağarma tahminleri üretmiş olabilir, ancak su altı dronları artık yaygın stresi doğrulamaktadır.',
+            'Mercanların sıcak hava dalgalarını atlatmasına yardımcı olmak için genetikçiler ısıya dayanıklı alg simbiyontları yetiştiriyor.',
+            'Laboratuvar denemeleri umut verici görünse de, bu müdahaleyi uçsuz bucaksız okyanuslara yaymak, eşzamanlı küresel emisyon kesintileri olmadan ekonomik olarak uygulanabilir olmayabilir.'
+          ],
+          grammarNotes: {
+            'must have been': 'Geçmişe dair güçlü bilimsel çıkarım (olmuş olmalı).',
+            'could': 'Akademik temkinli olasılık (Hedging: -ebilir).',
+            'may have': 'Geçmişe dair olasılık (üretmiş olabilir).',
+            'might not be': 'Olumsuz olasılık (olmayabilir).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. What are geneticists doing to help corals survive heatwaves?',
+            options: ['A) Relocating reefs to deeper trenches', 'B) Cultivating heat-tolerant symbiotic algae', 'C) Deploying satellite cooling mirrors', 'D) Banning underwater drone surveys', 'E) Adding sediment cores to the ocean'],
+            correctIndex: 1,
+            explanation: '"geneticists are breeding heat-tolerant algae symbionts" cümlesi doğrudan B şıkkını (Cultivating heat-tolerant symbiotic algae) verir.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The word "feasible" in the last sentence is closest in meaning to _____.',
+            options: ['A) hazardous', 'B) viable', 'C) ambiguous', 'D) obsolete', 'E) scarce'],
+            correctIndex: 1,
+            explanation: '"Feasible" (uygulanabilir) = "viable" (B).'
+          },
+          {
+            type: 'mcq',
+            q: '3. Ancient civilizations _____ sophisticated irrigation systems to survive prolonged droughts.',
+            options: ['A) must have developed', 'B) should develop', 'C) cannot develop', 'D) may be developing', 'E) would develop'],
+            correctIndex: 0,
+            explanation: 'Antik uygarlıklar (geçmiş) hakkında güçlü çıkarım yapıldığı için "must have developed" (A) doğrudur.'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Isıya dayanıklı alg yönteminin okyanus genelinde uygulanabilir olması hangi şarta bağlanmıştır?',
+            acceptableAnswers: ['emission', 'emisyon', 'cut', 'kesinti', 'azalt'],
+            sampleAnswer: 'Eşzamanlı küresel emisyon kesintilerinin yapılması şartına bağlanmıştır.',
+            explanation: 'Son cümlede "without simultaneous global emission cuts" ifadesiyle bu koşul belirtilmiştir.'
+          }
+        ]
+      },
+      {
+        id: 'day-6',
+        dayLabel: 'Gün 6',
+        title: 'Koşul & Devrik Yapılar (Conditionals & Inversion)',
+        grammarTopic: 'Koşul & Devrik Yapılar (Provided that, Unless, Had it not been for)',
+        domain: 'Fen & Enerji',
+        words: [
+          {
+            word: 'jeopardize', pos: 'verb', ipa: '/ˈdʒep.ə.daɪz/', tr: 'tehlikeye atmak, riske sokmak',
+            etymology: 'Eski Fr. jeu parti (bölünmüş oyun, kazanma/kaybetme şansı yarı yarıya).',
+            mnemonic: 'LEOPARD + IZE: Bir leoparın önüne atlamak → Hayatı TEHLİKEYE ATMAK (jeopardize).',
+            collocations: ['jeopardize food security', 'jeopardize the mission', 'seriously jeopardize'],
+            synonyms: ['endanger', 'imperil', 'threaten'], antonyms: ['safeguard', 'protect'],
+            exampleEn: '{{Unless}} groundwater extraction is regulated, droughts will [[jeopardize]] regional agriculture.',
+            exampleTr: 'Yeraltı suyu çekimi düzenlenmedikçe, kuraklıklar bölgesel tarımı tehlikeye atacaktır.'
+          },
+          {
+            word: 'sustain', pos: 'verb', ipa: '/səˈsteɪn/', tr: 'sürdürmek, ayakta tutmak',
+            etymology: 'Lat. sub- (alttan) + tenere (tutmak) → çökmemesi için alttan desteklemek.',
+            mnemonic: 'SUSTAINABLE (sürdürülebilir) kelimesinin fiil hali: Hayatı veya enerjiyi SÜRDÜRMEK.',
+            collocations: ['sustain economic growth', 'sustain life', 'sustain a reaction'],
+            synonyms: ['maintain', 'uphold', 'support'], antonyms: ['abandon', 'halt'],
+            exampleEn: 'Fusion reactors can [[sustain]] plasma {{provided that}} magnetic fields remain stable.',
+            exampleTr: 'Füzyon reaktörleri, manyetik alanlar kararlı kaldığı sürece plazmayı sürdürebilir.'
+          },
+          {
+            word: 'alleviate', pos: 'verb', ipa: '/əˈliː.vi.eɪt/', tr: 'hafifletmek, dindirmek',
+            etymology: 'Lat. ad- (-e) + levis (hafif) → yükü veya acıyı hafifletmek.',
+            mnemonic: 'ELEVATOR (asansör) ile aynı kök (levis=hafif): Ağrıyı/yükü yukarı kaldırıp HAFİFLETMEK.',
+            collocations: ['alleviate pain', 'alleviate poverty', 'alleviate traffic congestion'],
+            synonyms: ['ease', 'mitigate', 'relieve'], antonyms: ['aggravate', 'exacerbate'],
+            exampleEn: '{{Had it not been for}} modern vaccines, humanity could not have [[alleviate]]d infant mortality so rapidly.',
+            exampleTr: 'Modern aşılar olmasaydı, insanlık bebek ölümlerini bu kadar hızlı hafifletemezdi.'
+          },
+          {
+            word: 'imperative', pos: 'adj', ipa: '/ɪmˈper.ə.tɪv/', tr: 'zorunlu, acil, elzem',
+            etymology: 'Lat. imperare (emretmek) → imparatorun emri gibi kesinlikle uyulması gereken.',
+            mnemonic: 'İMPARATOR (imperator): İmparatorun emri gibi KESİNLİKLE ZORUNLU (imperative).',
+            collocations: ['it is imperative that', 'imperative to act', 'an imperative step'],
+            synonyms: ['essential', 'crucial', 'vital'], antonyms: ['optional', 'trivial'],
+            exampleEn: 'It is [[imperative]] that grids be upgraded {{in case}} extreme storms disrupt power lines.',
+            exampleTr: 'Aşırı fırtınaların elektrik hatlarını kesmesi ihtimaline karşı şebekelerin yenilenmesi zorunludur.'
+          },
+          {
+            word: 'scarce', pos: 'adj', ipa: '/skeəs/', tr: 'kıt, nadir, yetersiz',
+            etymology: 'Eski Fr. escars (sınırlı, dar).',
+            mnemonic: 'SCARE (korku): Kaynakların (su/lityum) KIT olması insanları korkutur (scarce).',
+            collocations: ['scarce resources', 'become increasingly scarce', 'water scarcity'],
+            synonyms: ['rare', 'insufficient', 'limited'], antonyms: ['abundant', 'plentiful'],
+            exampleEn: '{{Were}} rare-earth minerals to become [[scarce]], battery manufacturing would slow down.',
+            exampleTr: 'Nadir toprak mineralleri kıt hale gelseydi, batarya üretimi yavaşlardı.'
+          },
+          {
+            word: 'augment', pos: 'verb', ipa: '/ɔːɡˈment/', tr: 'artırmak, büyütmek, takviye etmek',
+            etymology: 'Lat. augere (büyütmek, artırmak).',
+            mnemonic: 'AUGMENTED REALITY (Artırılmış Gerçeklik) → Bir şeyi ARTIRMAK / TAKVİYE ETMEK.',
+            collocations: ['augment capacity', 'augment the workforce', 'augment natural defenses'],
+            synonyms: ['boost', 'enhance', 'increase'], antonyms: ['diminish', 'reduce'],
+            exampleEn: 'AI diagnostics can [[augment]] clinical accuracy {{as long as}} physicians verify the outputs.',
+            exampleTr: 'Yapay zeka teşhisleri, hekimler çıktıları doğruladığı sürece klinik doğruluğu artırabilir.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'YÖKDİL’de "If" yerine alternatif koşul bağlaçları (Unless, Provided that, In case) ve "If"siz Devrik Koşul (Inversion: Were..., Had...) yapıları 70+ puanın anahtarıdır.',
+          rules: [
+            { structure: 'Unless (= If not)', usage: '-medikçe / -madıkça. Kendi içinde olumsuzdur!', example: 'Unless it rains, crops will fail.', trap: 'Unless cümlesinde genellikle "not" kullanılmaz.' },
+            { structure: 'Provided that / As long as', usage: '... şartıyla / ... sürece.', example: 'The reaction works provided that heat is constant.', trap: 'Olumlu bir ön koşul bildirir.' },
+            { structure: 'Had it not been for + Noun', usage: '... olmasaydı (Type 3 Devrik).', example: 'Had it not been for penicillin, millions would have died.', trap: 'Devamında mutlaka "would/could have + V3" arayın!' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: '___ strict safety protocols are followed, nuclear power plants operate reliably.', answer: 'Provided that', alternatives: ['As long as', 'If'], hint: '"... şartıyla / sürece" anlamında koşul bağlacı.', explanation: 'Olumlu koşul bildirmek için "Provided that / As long as" kullanılır.' },
+          { sentence: '___ it not been for satellite navigation, maritime rescue would have taken days.', answer: 'Had', alternatives: [], hint: 'Type 3 Devrik Koşul (If it had not been for... kısaltması).', explanation: 'Devrik Type 3 koşulda "If" atılır ve "Had" başa gelir: "Had it not been for...".' },
+          { sentence: 'Uncontrolled deforestation will ___ the survival of endemic species.', answer: 'jeopardize', alternatives: ['endanger', 'threaten'], hint: 'Günün kelimesi: "tehlikeye atmak".', explanation: 'Jeopardize (tehlikeye atmak) YÖKDİL’de çevre ve güvenlik metinlerinde çok sık geçer.' },
+          { sentence: 'Freshwater is becoming increasingly ___ in arid regions.', answer: 'scarce', alternatives: ['rare', 'limited'], hint: 'Günün kelimesi: "kıt, yetersiz".', explanation: 'Scarce (kıt) özellikle "resources / water" ile kullanılan temel bir sıfattır.' }
+        ],
+        passage: {
+          title: 'Securing Scarce Resources for Green Technology',
+          text: 'The global shift toward electric vehicles relies heavily on lithium and cobalt, minerals that are geographically concentrated and increasingly [[scarce]]. {{Unless}} recycling infrastructure expands rapidly, supply bottlenecks could [[jeopardize]] international climate targets. Engineers emphasize that battery-grade recovery is technically achievable {{provided that}} manufacturers standardize cell designs. {{Had it not been for}} recent breakthroughs in sodium-ion chemistry, energy storage costs would have surged even higher. To [[alleviate]] pressure on mining ecosystems, researchers aim to [[augment]] grid capacity using abundant salt-based batteries. Ultimately, it is [[imperative]] that nations cooperate on circular supply chains if humanity hopes to [[sustain]] clean-energy growth without exhausting planetary reserves.',
+          sentencesTr: [
+            'Elektrikli araçlara yönelik küresel geçiş, coğrafi olarak yoğunlaşmış ve giderek kıtlaşan lityum ve kobalta büyük ölçüde dayanmaktadır.',
+            'Geri dönüşüm altyapısı hızla genişlemedikçe, tedarik darboğazları uluslararası iklim hedeflerini tehlikeye atabilir.',
+            'Mühendisler, üreticilerin hücre tasarımlarını standartlaştırması şartıyla batarya sınıfı geri kazanımın teknik olarak ulaşılabilir olduğunu vurguluyor.',
+            'Sodyum-iyon kimyasındaki son atılımlar olmasaydı, enerji depolama maliyetleri çok daha fazla fırlayacaktı.',
+            'Madencilik ekosistemleri üzerindeki baskıyı hafifletmek için araştırmacılar, bol bulunan tuz bazlı bataryaları kullanarak şebeke kapasitesini artırmayı hedefliyor.',
+            'Nihayetinde, insanlık gezegensel rezervleri tüketmeden temiz enerji büyümesini sürdürmeyi umuyorsa, ulusların döngüsel tedarik zincirleri konusunda iş birliği yapması zorunludur.'
+          ],
+          grammarNotes: {
+            'Unless': '-medikçe / -madıkça (If recycling does not expand...).',
+            'provided that': '... şartıyla (ön koşul bağlacı).',
+            'Had it not been for': 'Type 3 devrik koşul (... olmasaydı, would have surged).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. According to the passage, what prevented energy storage costs from rising even more sharply?',
+            options: ['A) Standardized cell designs', 'B) Circular supply chain treaties', 'C) Breakthroughs in sodium-ion chemistry', 'D) Abundant cobalt mines', 'E) Reduced electric vehicle demand'],
+            correctIndex: 2,
+            explanation: '"Had it not been for recent breakthroughs in sodium-ion chemistry, energy storage costs would have surged even higher" cümlesi C şıkkını doğrular.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The word "alleviate" in the passage is closest in meaning to _____.',
+            options: ['A) intensify', 'B) ease', 'C) jeopardize', 'D) demand', 'E) exhaust'],
+            correctIndex: 1,
+            explanation: '"Alleviate" (hafifletmek) = "ease / mitigate" (B).'
+          },
+          {
+            type: 'mcq',
+            q: '3. _____ manufacturers adopt standardized designs, large-scale battery recycling will remain unprofitable.',
+            options: ['A) Provided that', 'B) As long as', 'C) Unless', 'D) In case', 'E) Had'],
+            correctIndex: 2,
+            explanation: '"Üreticiler standart tasarımları benimseMEDİKÇE geri dönüşüm kârsız kalacaktır" anlamı için "Unless" (C) doğrudur.'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Tuz bazlı (sodium-ion) bataryaların madencilik ekosistemlerine nasıl bir faydası olması hedefleniyor?',
+            acceptableAnswers: ['alleviate', 'hafiflet', 'pressure', 'baskı', 'augment', 'artır'],
+            sampleAnswer: 'Madencilik ekosistemleri üzerindeki baskıyı hafifletirken şebeke kapasitesini artırması hedefleniyor.',
+            explanation: 'Metinde "To alleviate pressure on mining ecosystems, researchers aim to augment grid capacity using abundant salt-based batteries" şeklinde açıklanmıştır.'
+          }
+        ]
+      },
+      {
+        id: 'day-7',
+        dayLabel: 'Gün 7',
+        title: 'Noun Clauses & Participle Clauses',
+        grammarTopic: 'Noun Clauses & Participle Clauses (Whether, That, Having + V3)',
+        domain: 'Bilim Felsefesi / Akademik',
+        words: [
+          {
+            word: 'underscore', pos: 'verb', ipa: '/ˌʌn.dəˈskɔːr/', tr: 'altını çizmek, vurgulamak',
+            etymology: 'under (altına) + score (çizgi çekmek) → önemi göstermek için altını çizmek.',
+            mnemonic: 'UNDER (alt) + SCORE (çizgi): Önemli bir bulgunun ALTINI ÇİZMEK (underscore).',
+            collocations: ['underscore the importance of', 'underscore the need for', 'clearly underscore'],
+            synonyms: ['emphasize', 'highlight', 'stress'], antonyms: ['downplay', 'minimize'],
+            exampleEn: 'The findings [[underscore]] {{that}} early screening dramatically improves survival rates.',
+            exampleTr: 'Bulgular, erken taramanın hayatta kalma oranlarını çarpıcı biçimde artırdığını vurgulamaktadır.'
+          },
+          {
+            word: 'contend', pos: 'verb', ipa: '/kənˈtend/', tr: 'ileri sürmek, iddia etmek',
+            etymology: 'Lat. com- (birlikte) + tendere (germek/çabalamak) → bir tezi savunmak.',
+            mnemonic: 'CONTENDER (yarışmacı): Akademik tartışmada kendi tezini İLERİ SÜRMEK (contend that).',
+            collocations: ['contend that', 'scholars contend', 'contend with'],
+            synonyms: ['argue', 'assert', 'maintain'], antonyms: ['concede', 'deny'],
+            exampleEn: 'Some physicists [[contend]] {{that}} dark matter consists of undiscovered subatomic particles.',
+            exampleTr: 'Bazı fizikçiler karanlık maddenin keşfedilmemiş atom altı parçacıklardan oluştuğunu ileri sürmektedir.'
+          },
+          {
+            word: 'scrutinize', pos: 'verb', ipa: '/ˈskruː.tɪ.naɪz/', tr: 'titizlikle incelemek, mercek altına almak',
+            etymology: 'Lat. scrutari (çöplüğü/ayrıntıyı didik didik aramak).',
+            mnemonic: 'SCREW (vida) + TİZE: Bir makinenin her vidasını TİTİZLİKLE İNCELEMEK (scrutinize).',
+            collocations: ['scrutinize the data', 'closely scrutinized', 'under close scrutiny'],
+            synonyms: ['examine closely', 'inspect', 'analyze'], antonyms: ['glance at', 'ignore'],
+            exampleEn: '{{Having scrutinized}} the raw telemetry, the panel rejected the flawed conclusion.',
+            exampleTr: 'Ham telemetriyi titizlikle inceledikten sonra, kurul kusurlu sonucu reddetti.'
+          },
+          {
+            word: 'paradigm', pos: 'noun', ipa: '/ˈpær.ə.daɪm/', tr: 'paradigma, egemen bilimsel model',
+            etymology: 'Yun. paradeigma (yan yana gösterilen örnek/model).',
+            mnemonic: 'PARADİGMA DEĞİŞİMİ (paradigm shift): Bilimde köklü bakış açısı değişimi.',
+            collocations: ['a paradigm shift', 'dominant paradigm', 'challenge the paradigm'],
+            synonyms: ['framework', 'model', 'archetype'], antonyms: ['anomaly'],
+            exampleEn: '{{Whether}} quantum gravity will trigger a new [[paradigm]] remains an open question.',
+            exampleTr: 'Kuantum kütleçekiminin yeni bir paradigmayı tetikleyip tetiklemeyeceği açık bir soru olarak kalmaktadır.'
+          },
+          {
+            word: 'anomalies', pos: 'noun', ipa: '/əˈnɒm.ə.liz/', tr: 'anormallikler, sapmalar',
+            etymology: 'Yun. an- (değil) + homalos (düzgün/eşit) → kuraldan sapan durum.',
+            mnemonic: 'A-NORMAL → Normalden sapan ANORMALLİKLER (anomalies).',
+            collocations: ['detect anomalies', 'statistical anomalies', 'unexplained anomalies'],
+            synonyms: ['irregularities', 'deviations', 'aberrations'], antonyms: ['norms', 'regularities'],
+            exampleEn: '{{Having detected}} orbital [[anomalies]], astronomers predicted the existence of Neptune.',
+            exampleTr: 'Yörüngesel sapmaları tespit ettikten sonra, gökbilimciler Neptün’ün varlığını öngördü.'
+          },
+          {
+            word: 'ascertain', pos: 'verb', ipa: '/ˌæs.əˈteɪn/', tr: 'kesin olarak tespit etmek, saptamak',
+            etymology: 'Eski Fr. a- + certain (kesin) → bir bilgiyi kesinleştirmek.',
+            mnemonic: 'AS + CERTAIN (kesin): Bir gerçeği KESİN OLARAK TESPİT ETMEK (ascertain).',
+            collocations: ['ascertain the cause of', 'difficult to ascertain', 'ascertain whether'],
+            synonyms: ['determine', 'establish', 'verify'], antonyms: ['guess', 'overlook'],
+            exampleEn: 'Biochemists ran spectral tests to [[ascertain]] {{whether}} the enzyme remained active.',
+            exampleTr: 'Biyokimyacılar enzimin aktif kalıp kalmadığını kesin olarak saptamak için spektral testler yaptı.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'Noun Clauses (İsim Cümlecikleri) cümlede özne veya nesne olur. "Having + V3" (Participle Clause) ise bir eylemin ana cümleden ÖNCE tamamlandığını gösterir.',
+          rules: [
+            { structure: 'Whether ... (or not)', usage: '-ıp -madığı. Özne konumunda veya edat (preposition) sonrası "if" değil SADECE "whether" kullanılır!', example: 'Whether the drug works depends on dosage.', trap: 'Cümle başında veya "about/of/on" sonrası ASLA "if" kullanma, "whether" seç!' },
+            { structure: 'That + S + V (Noun Clause)', usage: '... olduğu gerçeği. Fiillerden sonra (contend that, underscore that) çok sık gelir.', example: 'They contend that the model is flawed.', trap: 'That-clause arkasından eksiksiz tam cümle gelir.' },
+            { structure: 'Having + V3, S + V', usage: '... yaptıktan sonra (Zaman farkı vurgusu).', example: 'Having analyzed the data, she wrote the paper.', trap: 'Virgülden sonraki özne, "Having + V3" eylemini yapan kişi olmalıdır!' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: '___ the newly discovered exoplanet harbors liquid water is still under debate.', answer: 'Whether', alternatives: [], hint: 'Cümle başında özne konumunda "-ıp -madığı" (If kullanılamaz!).', explanation: 'Özne konumunda "-ıp -madığı" anlamı için "If" değil mutlaka "Whether" kullanılır.' },
+          { sentence: '___ examined hundreds of fossils, the paleontologist proposed a revised timeline.', answer: 'Having', alternatives: [], hint: 'Önce inceledi, sonra önerdi → Perfect Participle (___ + V3).', explanation: 'Ana eylemden daha önce tamamlanmış bir eylemi kısaltmak için "Having + V3" kullanılır.' },
+          { sentence: 'The audit was launched to ___ the exact source of the contamination.', answer: 'ascertain', alternatives: ['determine'], hint: 'Günün kelimesi: "kesin olarak tespit etmek".', explanation: '"Ascertain" (kesin olarak saptamak) özellikle "cause / source / whether" ile kullanılır.' },
+          { sentence: 'Recent clinical failures ___ the urgent need for stricter peer review.', answer: 'underscore', alternatives: ['emphasize', 'highlight'], hint: 'Günün kelimesi: "altını çizmek / vurgulamak".', explanation: '"Underscore the need for" YÖKDİL’in en yüksek frekanslı akademik kalıplarındandır.' }
+        ],
+        passage: {
+          title: 'How Anomalies Drive Scientific Paradigm Shifts',
+          text: 'Science rarely progresses in a straight line. {{Having}} [[scrutinize|scrutinized]] planetary orbits for decades, nineteenth-century astronomers noticed persistent [[anomalies]] in Mercury’s path that Newtonian physics could not explain. Initially, many scholars [[contend]]ed {{that}} an unseen planet must be pulling Mercury off course. However, repeated observations failed to [[ascertain]] {{whether}} such a body existed. Ultimately, Einstein’s general relativity resolved the puzzle and triggered a complete [[paradigm]] shift. Modern historians of science [[underscore]] {{that}} unexpected discrepancies are not failures; rather, they are catalysts for discovery. {{Having}} accepted this principle, contemporary laboratories now deploy machine-learning algorithms specifically trained to flag subtle statistical irregularities before human bias can dismiss them.',
+          sentencesTr: [
+            'Bilim nadiren düz bir çizgide ilerler.',
+            'Gezegen yörüngelerini on yıllarca titizlikle inceledikten sonra, on dokuzuncu yüzyıl gökbilimcileri Merkür’ün yolunda Newton fiziğinin açıklayamadığı kalıcı anormallikler fark etti.',
+            'Başlangıçta birçok bilim insanı, görünmeyen bir gezegenin Merkür’ü yörüngesinden saptırıyor olması gerektiğini ileri sürdü.',
+            'Ancak tekrarlanan gözlemler böyle bir gök cisminin var olup olmadığını kesin olarak tespit edemedi.',
+            'Nihayetinde Einstein’ın genel göreliliği bulmacayı çözdü ve eksiksiz bir paradigma değişimini tetikledi.',
+            'Modern bilim tarihçileri, beklenmedik tutarsızlıkların başarısızlık olmadığını; aksine keşif için katalizör olduğunu vurgulamaktadır.',
+            'Bu ilkeyi benimseyen çağdaş laboratuvarlar, artık insan önyargısı onları göz ardı etmeden önce ince istatistiksel düzensizlikleri işaretlemek üzere özel olarak eğitilmiş makine öğrenimi algoritmaları kullanmaktadır.'
+          ],
+          grammarNotes: {
+            'that': 'Noun Clause bağlacı (contended that / underscore that).',
+            'whether': 'Noun Clause bağlacı (var olup olmadığını).',
+            'Having': 'Perfect Participle (Having + V3): ana eylemden ÖNCE tamamlanmış eylemi kısaltır (inceledikten / benimsedikten sonra).'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. How did 19th-century astronomers initially try to explain Mercury’s orbital anomalies?',
+            options: ['A) By applying Einstein’s general relativity', 'B) By proposing the existence of an unseen planet', 'C) By using machine-learning algorithms', 'D) By rejecting Newtonian physics immediately', 'E) By blaming telescope manufacturing flaws'],
+            correctIndex: 1,
+            explanation: '"Initially, many scholars contended that an unseen planet must be pulling Mercury off course" cümlesi B şıkkını verir.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The word "ascertain" in the passage is closest in meaning to _____.',
+            options: ['A) conceal', 'B) determine', 'C) fabricate', 'D) postpone', 'E) distort'],
+            correctIndex: 1,
+            explanation: '"Ascertain" (kesin olarak saptamak) = "determine" (B).'
+          },
+          {
+            type: 'mcq',
+            q: '3. _____ completed the double-blind trial, the researchers submitted their manuscript to the journal.',
+            options: ['A) Have', 'B) Having', 'C) Had', 'D) Being', 'E) To have'],
+            correctIndex: 1,
+            explanation: 'Önce deneyi tamamlayıp sonra makaleyi gönderdikleri için aktif Perfect Participle "Having + V3" (B) doğrudur.'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Çağdaş laboratuvarlar makine öğrenimi algoritmalarını hangi amaçla kullanıyor?',
+            acceptableAnswers: ['irregularities', 'anomalies', 'düzensizlik', 'bias', 'önyargı'],
+            sampleAnswer: 'İnsan önyargısı onları göz ardı etmeden önce ince istatistiksel düzensizlikleri (anormallikleri) işaretlemek amacıyla kullanıyor.',
+            explanation: 'Son cümlede "to flag subtle statistical irregularities before human bias can dismiss them" şeklinde belirtilmiştir.'
+          }
+        ]
+      },
+      {
+        id: 'day-8',
+        dayLabel: 'Gün 8',
+        title: 'Akademik Prepositions & Phrasal Verbs',
+        grammarTopic: 'Akademik Prepositions & Phrasal Verbs (Account for, Stem from, Carry out, Result in)',
+        domain: 'Fen & Çevre Politikası',
+        words: [
+          {
+            word: 'account for', pos: 'phrasal v.', ipa: '/əˈkaʊnt fɔːr/', tr: '1) oluşturmak (% oran) 2) açıklamak',
+            etymology: 'account (hesap) + for → bir oranın hesabını vermek / nedenini açıklamak.',
+            mnemonic: 'YÖKDİL’İN KRALI! "%30’unu oluşturur" = accounts for 30%. "Nedeni açıklar" = accounts for the rise.',
+            collocations: ['account for 40% of', 'account for the majority', 'account for the discrepancy'],
+            synonyms: ['constitute', 'make up', 'explain'], antonyms: ['fail to explain'],
+            exampleEn: 'Industrial cement production {{accounts for}} roughly 8% of global carbon emissions.',
+            exampleTr: 'Endüstriyel çimento üretimi küresel karbon emisyonlarının yaklaşık %8’ini oluşturmaktadır.'
+          },
+          {
+            word: 'stem from', pos: 'phrasal v.', ipa: '/stem frɒm/', tr: '-den kaynaklanmak, kökünü -den almak',
+            etymology: 'stem (bitki gövdesi/sapı) + from → bir sorunun kökünün/sapının bir yerden çıkması.',
+            mnemonic: 'STEM (kök/sap) + FROM: Sorunun KÖKÜNÜN bir yerden KAYNAKLANMASI (stem from).',
+            collocations: ['stem from a lack of', 'largely stem from', 'stem from genetic factors'],
+            synonyms: ['arise from', 'originate in', 'result from'], antonyms: ['lead to', 'result in'],
+            exampleEn: 'Most software vulnerabilities {{stem from}} unpatched legacy code.',
+            exampleTr: 'Yazılım güvenlik açıklarının çoğu yamalanmamış eski kodlardan kaynaklanmaktadır.'
+          },
+          {
+            word: 'bring about', pos: 'phrasal v.', ipa: '/brɪŋ əˈbaʊt/', tr: 'neden olmak, meydana getirmek',
+            etymology: 'bring (getirmek) + about → bir değişimi ortaya çıkarmak.',
+            mnemonic: 'BRING ABOUT = "ortaya getirmek" → Büyük bir değişime NEDEN OLMAK.',
+            collocations: ['bring about a revolution', 'bring about significant changes', 'bring about reform'],
+            synonyms: ['cause', 'trigger', 'result in'], antonyms: ['prevent', 'halt'],
+            exampleEn: 'CRISPR gene editing has {{brought about}} a transformation in molecular biology.',
+            exampleTr: 'CRISPR gen düzenleme teknolojisi moleküler biyolojide bir dönüşüm meydana getirmiştir.'
+          },
+          {
+            word: 'rule out', pos: 'phrasal v.', ipa: '/ruːl aʊt/', tr: 'olasılık dışı bırakmak, elemek',
+            etymology: 'rule (kural/çizgi) + out (dışarı) → listeden üstünü çizip dışarı atmak.',
+            mnemonic: 'KURAL DIŞI (rule out) bırakmak → Bir ihtimali veya teşhisi ELEMEK.',
+            collocations: ['rule out the possibility', 'cannot rule out', 'rule out infection'],
+            synonyms: ['exclude', 'eliminate', 'dismiss'], antonyms: ['include', 'consider'],
+            exampleEn: 'Doctors performed an MRI scan to {{rule out}} internal hemorrhage.',
+            exampleTr: 'Doktorlar iç kanama ihtimalini elemek için MR taraması yaptı.'
+          },
+          {
+            word: 'phase out', pos: 'phrasal v.', ipa: '/feɪz aʊt/', tr: 'kademeli olarak kullanımdan kaldırmak',
+            etymology: 'phase (aşama) + out (dışarı) → aşama aşama sistem dışına çıkarmak.',
+            mnemonic: 'FAZ FAZ (phase) DIŞARI (out) atmak → Kömürü/dizeli KADEMELİ OLARAK KALDIRMAK.',
+            collocations: ['phase out fossil fuels', 'gradually phase out', 'phase out single-use plastics'],
+            synonyms: ['gradually discontinue', 'eliminate gradually'], antonyms: ['phase in', 'introduce'],
+            exampleEn: 'Several European nations plan to {{phase out}} coal-fired power plants by 2035.',
+            exampleTr: 'Birkaç Avrupa ülkesi 2035 yılına kadar kömürle çalışan santralleri kademeli olarak kaldırmayı planlıyor.'
+          },
+          {
+            word: 'adhere to', pos: 'phrasal v.', ipa: '/ədˈhɪər tuː/', tr: 'bağlı kalmak, uymak (kural/ilke)',
+            etymology: 'Lat. ad- (-e) + haerere (yapışmak) → bir kurala sıkıca yapışmak/uymak.',
+            mnemonic: 'ADHESIVE (yapıştırıcı) ile aynı kök: Kurallara yapışır gibi SIKI SIKIYA UYMAK (adhere to).',
+            collocations: ['adhere to strict guidelines', 'adhere to protocols', 'strictly adhere to'],
+            synonyms: ['comply with', 'abide by', 'follow'], antonyms: ['violate', 'disregard'],
+            exampleEn: 'Clinical trials must {{adhere to}} rigorous ethical standards.',
+            exampleTr: 'Klinik deneyler katı etik standartlara uymak zorundadır.'
+          }
+        ],
+        grammarGuide: {
+          summary: 'YÖKDİL’in ilk 20 sorusunda 2–3 adet Phrasal Verb ve 3–4 adet Preposition (edat) sorusu mutlaka çıkar. Sebep (stem from / result from) ile Sonuç (lead to / result in) yönünü asla karıştırmayın!',
+          rules: [
+            { structure: 'Result IN / Lead TO / Bring ABOUT', usage: 'Sebep → SONUÇ yönü (-e yol açmak).', example: 'Pollution results in acid rain.', trap: 'Result IN = sebep olur; Result FROM = -den kaynaklanır!' },
+            { structure: 'Stem FROM / Result FROM / Arise FROM', usage: 'Sonuç ← SEBEP yönü (-den kaynaklanmak).', example: 'Acid rain stems from industrial pollution.', trap: 'Boşluktan önce sonuç, sonra sebep varsa FROM seç.' },
+            { structure: 'Carry OUT / Conduct', usage: 'Deney, araştırma, anket YÜRÜTMEK.', example: 'They carried out a longitudinal study.', trap: 'Experiment / research / survey ile "carry out" eşleşir.' }
+          ]
+        },
+        clozeDrills: [
+          { sentence: 'Transportation currently ___ nearly a quarter of urban greenhouse gas emissions.', answer: 'accounts for', alternatives: [], hint: '"... oranını oluşturmak" (3. tekil şahıs -s unutma!).', explanation: 'Yüzde veya oran belirtirken "account for" kullanılır (özne tekil: accounts for).' },
+          { sentence: 'Many chronic metabolic disorders ___ a combination of genetics and sedentary lifestyles.', answer: 'stem from', alternatives: ['result from', 'arise from'], hint: '"-den kaynaklanmak" (stem ___).', explanation: 'Bir sorunun kaynağını belirtirken "stem from / result from" kullanılır.' },
+          { sentence: 'Authorities decided to ___ leaded gasoline over a five-year period.', answer: 'phase out', alternatives: [], hint: '"kademeli olarak kullanımdan kaldırmak".', explanation: 'Aşama aşama kaldırmak anlamında "phase out" kullanılır.' },
+          { sentence: 'All laboratories must strictly ___ biosafety regulations.', answer: 'adhere to', alternatives: ['comply with'], hint: '"kurallara uymak / bağlı kalmak" (adhere ___).', explanation: '"Adhere to" (uymak) daima "to" edatıyla kullanılır.' }
+        ],
+        passage: {
+          title: 'Phasing Out Legacy Fuels in Global Aviation',
+          text: 'Commercial aviation [[account for|accounts for]] approximately 2.5% of global carbon emissions, yet its high-altitude warming effect is disproportionately large. Much of this environmental footprint [[stem from|stems from]] the sector’s reliance on kerosene-based jet fuel. To [[bring about]] meaningful decarbonization, aerospace agencies are carrying out extensive trials on Sustainable Aviation Fuels (SAF). Regulators have begun to [[phase out]] older, fuel-inefficient aircraft while requiring airlines to [[adhere to]] stricter emission-reporting frameworks. Although electric short-haul planes show promise, engineers currently [[rule out]] battery-powered transatlantic flights due to weight constraints. Consequently, combining synthetic fuels with aerodynamic optimization remains the most realistic path forward.',
+          sentencesTr: [
+            'Ticari havacılık küresel karbon emisyonlarının yaklaşık %2,5’ini oluşturmaktadır, ancak yüksek irtifadaki ısınma etkisi orantısız derecede büyüktür.',
+            'Bu çevresel ayak izinin büyük kısmı, sektörün kerosen bazlı jet yakıtına bağımlılığından kaynaklanmaktadır.',
+            'Anlamlı bir karbonsuzlaşma meydana getirmek için havacılık ajansları Sürdürülebilir Havacılık Yakıtları (SAF) üzerinde kapsamlı denemeler yürütmektedir.',
+            'Düzenleyici kurumlar, havayollarının daha katı emisyon raporlama çerçevelerine uymasını zorunlu kılarken daha eski, yakıt verimsiz uçakları kademeli olarak kullanımdan kaldırmaya başlamıştır.',
+            'Elektrikli kısa mesafe uçakları umut vaat etse de, mühendisler ağırlık kısıtlamaları nedeniyle batarya ile çalışan transatlantik uçuşları şu an için olasılık dışı bırakmaktadır.',
+            'Sonuç olarak, sentetik yakıtları aerodinamik optimizasyonla birleştirmek ilerlemek için en gerçekçi yol olmaya devam etmektedir.'
+          ],
+          grammarNotes: {
+            'accounts for': 'Oran bildiren phrasal verb (%2,5’ini oluşturur).',
+            'stems from': 'Sebep bildiren phrasal verb (-den kaynaklanır).',
+            'bring about': 'Sonuç/değişim meydana getirmek.',
+            'phase out': 'Kademeli olarak kullanımdan kaldırmak.',
+            'adhere to': 'Kurallara/çerçevelere uymak.',
+            'rule out': 'Olasılık dışı bırakmak / elemek.'
+          }
+        },
+        questions: [
+          {
+            type: 'mcq',
+            q: '1. Why do engineers currently consider battery-powered transatlantic flights impossible?',
+            options: ['A) Strict emission-reporting frameworks', 'B) Lack of kerosene supplies', 'C) Weight constraints of batteries', 'D) High-altitude warming effects', 'E) Aerodynamic optimization limits'],
+            correctIndex: 2,
+            explanation: '"engineers currently rule out battery-powered transatlantic flights due to weight constraints" cümlesi C şıkkını doğrular.'
+          },
+          {
+            type: 'mcq',
+            q: '2. The phrasal verb "rule out" in the passage is closest in meaning to _____.',
+            options: ['A) investigate', 'B) exclude', 'C) endorse', 'D) accelerate', 'E) manufacture'],
+            correctIndex: 1,
+            explanation: '"Rule out" (olasılık dışı bırakmak) = "exclude" (B).'
+          },
+          {
+            type: 'mcq',
+            q: '3. The rapid decline in bee populations largely _____ habitat loss and pesticide overuse.',
+            options: ['A) brings about', 'B) results in', 'C) stems from', 'D) carries out', 'E) phases out'],
+            correctIndex: 2,
+            explanation: 'Arı popülasyonundaki düşüş (sonuç) ← habitat kaybından KAYNAKLANIR (sebep): "stems from" (C).'
+          },
+          {
+            type: 'written',
+            q: '4. (Kısa Yazmalı) Paragrafa göre havacılıkta ilerlemek için en gerçekçi yol nedir?',
+            acceptableAnswers: ['synthetic', 'sentetik', 'aerodynamic', 'aerodinamik'],
+            sampleAnswer: 'Sentetik yakıtları aerodinamik optimizasyonla birleştirmektir.',
+            explanation: 'Son cümlede "combining synthetic fuels with aerodynamic optimization remains the most realistic path forward" denilmiştir.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 8-WEEK ROADMAP DATA (Dec 21, 2026 – Feb 2027, Wednesday OFF!)
+    // =========================================================================
+    const ROADMAP_WEEKS = [
+      { week: 1, dates: '21–27 Aralık 2026', focus: 'Bağlaç Temeli: Zıtlık & Sebep-Sonuç + 24 Akademik Kelime', modules: 'Gün 1 & Gün 2 + Tekrar', hasMock: false },
+      { week: 2, dates: '28 Ara – 3 Ocak 2027', focus: 'Relative Clauses, Kısaltmalar & Zaman Uyumu / Passive', modules: 'Gün 3 & Gün 4 + Tekrar', hasMock: false },
+      { week: 3, dates: '4–10 Ocak 2027', focus: 'Modals (Hedging), Koşullar & Devrik Yapılar', modules: 'Gün 5 & Gün 6 + Tekrar', hasMock: false },
+      { week: 4, dates: '11–17 Ocak 2027', focus: 'Noun Clauses, Participles & Akademik Phrasal Verbs', modules: 'Gün 7 & Gün 8 + Tekrar', hasMock: false },
+      { week: 5, dates: '18–24 Ocak 2027', focus: 'Cümle Tamamlama & Çeviri Stratejileri (AI Modülleri)', modules: 'AI Üretici: 4 Özel Modül', hasMock: false },
+      { week: 6, dates: '25–31 Ocak 2027', focus: 'Paragraf Tamamlama & Anlamı Bozan Cümle + İlk Deneme', modules: 'AI Üretici + Deneme 1', hasMock: true },
+      { week: 7, dates: '1–7 Şubat 2027', focus: 'Zamanlı Paragraf Kampı (65+ → 75+ Hızlanma)', modules: 'SM-2 Yoğun Tekrar + Deneme 2', hasMock: true },
+      { week: 8, dates: '8–14 Şubat 2027', focus: 'Son Tekrar, Çıkmış YÖKDİL Analizi & Sınav Simülasyonu', modules: 'Hata Defteri + Deneme 3', hasMock: true }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'yokdil_2027_studio_state_v1';
+    const API_KEY_STORAGE = 'yokdil_2027_gemini_key';
+    const MODEL_STORAGE = 'yokdil_2027_gemini_model';
+    const DEFAULT_MODEL = 'gemini-flash-latest';
+
+    function localDateStr(d = new Date()) {
+      // Türkiye'de 00:00–03:00 arası UTC tarihi bir önceki gün olur; seri için yerel tarih kullan.
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escAttr(v) {
+      return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    let state = {
+      theme: 'dark',
+      activeTab: 'studio',
+      activeModuleId: 'day-1',
+      activeAgentStep: 1,
+      ttsRate: 1.0,
+      masteredWords: [],
+      streak: { count: 1, lastDate: localDateStr() },
+      roadmapChecks: {},
+      customModules: [],
+      sm2Data: {} // word -> { interval, ease, reps, due }
+    };
+
+    // Transient UI state (not persisted)
+    let uiState = {
+      hlVocab: true,
+      hlGrammar: true,
+      showPassageTr: false,
+      mcqSelections: {},
+      writtenAnswer: '',
+      quizGraded: false,
+      showAnswerKey: false,
+      collocationSelectedWord: null,
+      collocationMatched: {},
+      sm2Queue: [],
+      sm2Index: 0,
+      sm2Flipped: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+        // Update daily streak
+        const today = localDateStr();
+        if (state.streak.lastDate !== today) {
+          const diffDays = Math.round((Date.parse(today) - Date.parse(state.streak.lastDate)) / 86400000);
+          state.streak.count = diffDays === 1 ? state.streak.count + 1 : 1;
+          state.streak.lastDate = today;
+          saveState();
+        }
+      } catch (e) { console.error('State load error:', e); }
+      applyTheme();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHeaderStats();
+    }
+
+    function getAllModules() {
+      return [...PRELOADED_MODULES, ...(state.customModules || [])];
+    }
+
+    function getActiveModule() {
+      const all = getAllModules();
+      return all.find(m => m.id === state.activeModuleId) || all[0];
+    }
+
+    // =========================================================================
+    // 4. THEME, TOAST & TTS HELPERS
+    // =========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-indigo-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function speakText(text, rate = state.ttsRate) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Tarayıcınız sesli okumayı desteklemiyor.', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, w, d) => d || w).replace(/\{\{([^}]+)\}\}/g, '$1');
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Metni onclick içine gömmek yerine indeksle oku (tırnak/özel karakter içeren AI metinleri butonu bozuyordu)
+    function speakExample(i) {
+      const w = getActiveModule().words[i];
+      if (w) speakText(w.exampleEn);
+    }
+
+    function speakPassage(rate) {
+      speakText(getActiveModule().passage.text, rate);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function setTtsRate(rate) {
+      state.ttsRate = rate;
+      saveState();
+      renderAgentStage();
+    }
+
+    function updateHeaderStats() {
+      const allWords = getAllModules().flatMap(m => m.words.map(w => w.word));
+      const total = allWords.length || 48;
+      const masteredCount = state.masteredWords.length;
+      const pct = Math.min(100, Math.round((masteredCount / total) * 100));
+      document.getElementById('stat-mastered').textContent = `${masteredCount}/${total}`;
+      document.getElementById('stat-streak').textContent = `${state.streak.count} Gün`;
+      document.getElementById('stat-pct').textContent = `${pct}%`;
+      document.getElementById('stat-bar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & TABS
+    // =========================================================================
+    function switchMainTab(tab) {
+      stopSpeaking();
+      closeTooltip();
+      state.activeTab = tab;
+      saveState();
+
+      ['studio', 'roadmap', 'review', 'generator'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-md shadow-indigo-500/20';
+        } else {
+          btn.className = 'main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800';
+        }
+      });
+
+      if (tab === 'studio') renderStudio();
+      if (tab === 'roadmap') renderRoadmap();
+      if (tab === 'review') initSM2Review();
+      if (tab === 'generator') renderCustomModuleList();
+    }
+
+    // =========================================================================
+    // 6. STUDIO: MODULE SELECTOR & 5-AGENT STEPPER
+    // =========================================================================
+    const AGENT_STEPS = [
+      { id: 1, badge: 'Ajan 1', title: 'Kelime & Kalıp', icon: '🧩', color: 'emerald' },
+      { id: 2, badge: 'Ajan 2', title: 'Harf Doldurma', icon: '🔤', color: 'indigo' },
+      { id: 3, badge: 'Ajan 3', title: 'Gramer & Yazma', icon: '📐', color: 'amber' },
+      { id: 4, badge: 'Ajan 4', title: 'Akademik Paragraf', icon: '📖', color: 'sky' },
+      { id: 5, badge: 'Ajan 5', title: 'Soru & Anahtar', icon: '🎯', color: 'rose' }
+    ];
+
+    function selectModule(id) {
+      stopSpeaking();
+      closeTooltip();
+      state.activeModuleId = id;
+      state.activeAgentStep = 1;
+      uiState = { ...uiState, mcqSelections: {}, writtenAnswer: '', quizGraded: false, showAnswerKey: false, collocationSelectedWord: null, collocationMatched: {} };
+      saveState();
+      renderStudio();
+    }
+
+    function selectAgentStep(step) {
+      stopSpeaking();
+      closeTooltip();
+      state.activeAgentStep = step;
+      saveState();
+      renderStepper();
+      renderAgentStage();
+    }
+
+    function renderStudio() {
+      const mods = getAllModules();
+      const active = getActiveModule();
+      document.getElementById('active-module-meta').textContent = `${active.domain} • ${active.grammarTopic}`;
+
+      const listEl = document.getElementById('module-selector-list');
+      listEl.innerHTML = mods.map(m => {
+        const isActive = m.id === active.id;
+        const masteredInMod = m.words.filter(w => state.masteredWords.includes(w.word)).length;
+        return `
+          <button onclick="selectModule('${m.id}')" class="shrink-0 text-left px-3.5 py-2.5 rounded-xl border transition-all ${
+            isActive
+              ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/20'
+              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50'
+          }">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-indigo-200' : 'text-indigo-500'}">${m.dayLabel}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-emerald-500'}">${masteredInMod}/${m.words.length}</span>
+            </div>
+            <div class="text-xs font-bold mt-0.5 max-w-[170px] truncate">${m.title}</div>
+          </button>
+        `;
+      }).join('');
+
+      renderStepper();
+      renderAgentStage();
+    }
+
+    function renderStepper() {
+      const el = document.getElementById('agent-stepper');
+      el.innerHTML = AGENT_STEPS.map(s => {
+        const isActive = state.activeAgentStep === s.id;
+        return `
+          <button onclick="selectAgentStep(${s.id})" class="p-3 rounded-2xl border text-left transition-all ${
+            isActive
+              ? 'bg-indigo-600/15 dark:bg-indigo-500/20 border-indigo-500 ring-1 ring-indigo-500/40'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider ${isActive ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-400'}">${s.badge}</span>
+              <span class="text-base">${s.icon}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold mt-1 ${isActive ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${s.title}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAgentStage() {
+      const mod = getActiveModule();
+      const container = document.getElementById('agent-stage-container');
+      if (state.activeAgentStep === 1) container.innerHTML = renderAgent1(mod);
+      else if (state.activeAgentStep === 2) container.innerHTML = renderAgent2(mod);
+      else if (state.activeAgentStep === 3) container.innerHTML = renderAgent3(mod);
+      else if (state.activeAgentStep === 4) container.innerHTML = renderAgent4(mod);
+      else if (state.activeAgentStep === 5) container.innerHTML = renderAgent5(mod);
+    }
+
+    // Helper: format [[vocab]] and {{grammar}} inside example sentences
+    function formatExampleSentence(str) {
+      return str
+        .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, w, d) => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold">${d || w}</span>`)
+        .replace(/\{\{([^}]+)\}\}/g, '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border-b border-dashed border-amber-500">$1</span>');
+    }
+
+    function toggleMastered(word) {
+      const idx = state.masteredWords.indexOf(word);
+      if (idx === -1) {
+        state.masteredWords.push(word);
+        showToast(`"${word}" öğrenilen kelimelere eklendi!`, 'success');
+      } else {
+        state.masteredWords.splice(idx, 1);
+      }
+      saveState();
+      renderStudio();
+    }
+
+    // ==================== AJAN 1: KELİME & KALIP MİMARI ====================
+    function renderAgent1(mod) {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-500">Ajan 1 • Kelime & Kalıp Mimarı</span>
+            <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">${mod.dayLabel}: 6 Yüksek Frekanslı Akademik Kelime</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Düz ezber yerine kök analizi, hafıza çengeli, YÖKDİL kalıpları ve günün grameriyle bütünleşik cümleler.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+            <span class="px-2 text-slate-500 font-semibold">Ses Hızı:</span>
+            <button onclick="setTtsRate(0.75)" class="px-2.5 py-1 rounded-lg font-bold ${state.ttsRate === 0.75 ? 'bg-indigo-600 text-white' : 'text-slate-500'}">0.75x</button>
+            <button onclick="setTtsRate(1.0)" class="px-2.5 py-1 rounded-lg font-bold ${state.ttsRate === 1.0 ? 'bg-indigo-600 text-white' : 'text-slate-500'}">1.0x</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${mod.words.map((w, i) => {
+            const isMastered = state.masteredWords.includes(w.word);
+            return `
+              <div class="rounded-2xl border p-4 sm:p-5 transition-all ${
+                isMastered
+                  ? 'bg-emerald-500/5 border-emerald-500/40'
+                  : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800'
+              }">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h4 class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">${w.word}</h4>
+                      <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${w.pos}</span>
+                      <span class="text-xs font-mono text-slate-400">${w.ipa}</span>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1">${w.tr}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button data-word="${escAttr(w.word)}" onclick="speakText(this.dataset.word)" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-indigo-500" title="Telaffuzu Dinle">
+                      🔊
+                    </button>
+                    <button data-word="${escAttr(w.word)}" onclick="toggleMastered(this.dataset.word)" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                      isMastered
+                        ? 'bg-emerald-500 text-white border-emerald-500'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-emerald-500'
+                    }" title="Öğrendim olarak işaretle">
+                      ${isMastered ? '✓ Öğrenildi' : '☆ Öğren'}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-3 space-y-2 text-xs leading-relaxed">
+                  <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                    <span class="font-bold text-indigo-500">🧬 Kök & Ek Analizi:</span> ${w.etymology}
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-slate-700 dark:text-slate-200">
+                    <span class="font-bold text-amber-600 dark:text-amber-400">🧠 Hafıza Çengeli:</span> ${w.mnemonic}
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">YÖKDİL Kalıpları (Collocations)</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${w.collocations.map(c => `<span class="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-medium border border-indigo-500/20">${c}</span>`).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-3 flex flex-wrap gap-3 text-xs">
+                  <div><span class="font-bold text-emerald-500">Eş:</span> <span class="text-slate-600 dark:text-slate-300">${w.synonyms.join(', ')}</span></div>
+                  <div><span class="font-bold text-rose-500">Zıt:</span> <span class="text-slate-600 dark:text-slate-300">${w.antonyms.join(', ')}</span></div>
+                </div>
+
+                <div class="mt-3.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Gramer Entegreli Örnek Cümle</span>
+                    <button onclick="speakExample(${i})" class="text-[11px] font-semibold text-indigo-500 hover:underline">🔊 Cümleyi Dinle</button>
+                  </div>
+                  <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${formatExampleSentence(w.exampleEn)}</p>
+                  <button onclick="document.getElementById('tr-ex-${i}').classList.toggle('hidden')" class="mt-2 text-[11px] font-semibold text-slate-500 hover:text-indigo-500">🇹🇷 Türkçe Çeviriyi Göster / Gizle</button>
+                  <p id="tr-ex-${i}" class="hidden mt-1.5 text-xs text-slate-500 dark:text-slate-400 italic">${w.exampleTr}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="selectAgentStep(2)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md">
+            Sonraki Aşama: Ajan 2 (Harf Doldurma) →
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== AJAN 2: HARF DOLDURMALI & AKTİF HATIRLAMA ====================
+    function renderAgent2(mod) {
+      // Prepare collocation pairs (take first 4 words)
+      const pairs = mod.words.slice(0, 4).map((w, idx) => {
+        const col = w.collocations[0];
+        // Split around the word or just show meaning -> collocation
+        return { id: idx, word: w.word, tr: w.tr, collocation: col };
+      });
+      const shuffledRight = [...pairs].sort((a, b) => a.collocation.localeCompare(b.collocation));
+
+      return `
+        <div class="mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Ajan 2 • Harf Doldurmalı & Aktif Hatırlama</span>
+          <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">Kelimeleri Zihinden Geri Çağırma (Active Recall)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Boş kutucuklara eksik harfleri yazın. Doğru harfler yeşil, yanlışlar kırmızı yanar. Takılırsanız "Harf İpucu Al" butonunu kullanın.</p>
+        </div>
+
+        <div class="space-y-4">
+          ${mod.words.map((w, wIdx) => {
+            const cleanWord = w.word.toLowerCase();
+            const chars = cleanWord.split('');
+            // Reveal first letter, last letter, spaces, and ~30% of middle letters
+            const boxesHtml = chars.map((ch, cIdx) => {
+              if (ch === ' ') return `<span class="w-3 inline-block"></span>`;
+              const isRevealed = cIdx === 0 || cIdx === chars.length - 1 || (cIdx % 3 === 0);
+              if (isRevealed) {
+                return `<span class="letter-box inline-flex items-center justify-center rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">${ch}</span>`;
+              }
+              return `<input type="text" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-word="${wIdx}" data-char="${ch}" oninput="checkLetterInput(this)" class="letter-box rounded-lg bg-white dark:bg-slate-950 border-2 border-indigo-400/50 focus:border-indigo-500 outline-none text-slate-900 dark:text-white transition-colors" />`;
+            }).join('');
+
+            return `
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${w.tr}</span>
+                    <span class="text-xs text-slate-400 ml-2">(${w.pos})</span>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">💡 İpucu: ${w.etymology}</p>
+                  </div>
+                  <button onclick="giveLetterHint(${wIdx})" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25">
+                    💡 Harf İpucu Al
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5" id="letter-row-${wIdx}">
+                  ${boxesHtml}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Micro Exercise: Collocation Match -->
+        <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+          <h4 class="text-base font-extrabold mb-1">🔗 Hızlı Kalıp Eşleştirme (Collocation Match)</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Soldan bir Türkçe anlam seçin, ardından sağdan o kelimenin YÖKDİL kalıbına tıklayın.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              ${pairs.map(p => {
+                const matched = uiState.collocationMatched[p.id];
+                const selected = uiState.collocationSelectedWord === p.id;
+                return `
+                  <button onclick="selectCollocationLeft(${p.id})" ${matched ? 'disabled' : ''} class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all ${
+                    matched ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300 opacity-75' :
+                    selected ? 'bg-indigo-600 text-white border-indigo-500' :
+                    'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-indigo-500'
+                  }">
+                    ${matched ? '✓ ' : ''}${p.tr}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="space-y-2">
+              ${shuffledRight.map(p => {
+                const matched = uiState.collocationMatched[p.id];
+                return `
+                  <button onclick="selectCollocationRight(${p.id})" ${matched ? 'disabled' : ''} class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-mono font-semibold transition-all ${
+                    matched ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300 opacity-75' :
+                    'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-amber-500'
+                  }">
+                    ${matched ? '✓ ' : ''}${p.collocation}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-between">
+          <button onclick="selectAgentStep(1)" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">← Ajan 1</button>
+          <button onclick="selectAgentStep(3)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md">Sonraki: Ajan 3 (Gramer) →</button>
+        </div>
+      `;
+    }
+
+    function checkLetterInput(input) {
+      const val = input.value.toLowerCase();
+      const expected = input.dataset.char.toLowerCase();
+      if (!val) {
+        input.classList.remove('border-emerald-500', 'bg-emerald-500/15', 'border-rose-500', 'bg-rose-500/15');
+        return;
+      }
+      if (val === expected) {
+        input.classList.remove('border-rose-500', 'bg-rose-500/15', 'border-indigo-400/50');
+        input.classList.add('border-emerald-500', 'bg-emerald-500/15');
+        // Auto-focus next empty input in same row
+        const row = document.getElementById(`letter-row-${input.dataset.word}`);
+        const inputs = Array.from(row.querySelectorAll('input'));
+        const next = inputs.find(el => el.value.toLowerCase() !== el.dataset.char.toLowerCase());
+        if (next) next.focus();
+        else showToast('Harika! Kelimeyi eksiksiz tamamladınız 🎉', 'success');
+      } else {
+        input.classList.remove('border-emerald-500', 'bg-emerald-500/15');
+        input.classList.add('border-rose-500', 'bg-rose-500/15');
+      }
+    }
+
+    function giveLetterHint(wIdx) {
+      const row = document.getElementById(`letter-row-${wIdx}`);
+      const inputs = Array.from(row.querySelectorAll('input'));
+      const target = inputs.find(el => el.value.toLowerCase() !== el.dataset.char.toLowerCase());
+      if (target) {
+        target.value = target.dataset.char;
+        checkLetterInput(target);
+      }
+    }
+
+    function selectCollocationLeft(id) {
+      uiState.collocationSelectedWord = id;
+      renderAgentStage();
+    }
+
+    function selectCollocationRight(id) {
+      if (uiState.collocationSelectedWord === null) {
+        showToast('Önce soldan bir Türkçe anlam seçin.', 'info');
+        return;
+      }
+      if (uiState.collocationSelectedWord === id) {
+        uiState.collocationMatched[id] = true;
+        uiState.collocationSelectedWord = null;
+        showToast('Doğru kalıp eşleşmesi! ✓', 'success');
+        renderAgentStage();
+      } else {
+        showToast('Bu kalıp seçtiğiniz kelimeye ait değil, tekrar deneyin.', 'error');
+      }
+    }
+
+    // ==================== AJAN 3: GRAMER & YAZMALI BOŞLUK DOLDURMA ====================
+    function renderAgent3(mod) {
+      return `
+        <div class="mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Ajan 3 • Gramer & Yazmalı Boşluk Doldurma</span>
+          <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">${mod.grammarTopic}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${mod.grammarGuide.summary}</p>
+        </div>
+
+        <!-- Visual Grammar Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 mb-6">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 uppercase text-[11px]">
+              <tr>
+                <th class="p-3.5 font-bold">Yapı</th>
+                <th class="p-3.5 font-bold">Kullanım</th>
+                <th class="p-3.5 font-bold">Örnek</th>
+                <th class="p-3.5 font-bold text-rose-500">⚠️ YÖKDİL Tuzağı</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              ${mod.grammarGuide.rules.map(r => `
+                <tr class="bg-white dark:bg-slate-900">
+                  <td class="p-3.5 font-bold text-indigo-600 dark:text-indigo-400 font-mono">${r.structure}</td>
+                  <td class="p-3.5 text-slate-600 dark:text-slate-300">${r.usage}</td>
+                  <td class="p-3.5 italic text-slate-700 dark:text-slate-200">${r.example}</td>
+                  <td class="p-3.5 text-rose-600 dark:text-rose-400 font-medium">${r.trap}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Typed Cloze Drills -->
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-base font-extrabold">✍️ Yazmalı Boşluk Doldurma Alıştırması</h4>
+          <button onclick="revealAllCloze()" class="text-xs font-bold text-indigo-500 hover:underline">Tüm Cevapları & Açıklamaları Göster</button>
+        </div>
+
+        <div class="space-y-3">
+          ${mod.clozeDrills.map((c, idx) => {
+            const parts = c.sentence.split('___');
+            return `
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-sm leading-loose text-slate-800 dark:text-slate-100">
+                  <span class="font-bold text-indigo-500 mr-1">${idx + 1}.</span>
+                  ${parts[0]}
+                  <input id="cloze-in-${idx}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="cevabı yazın..." class="inline-block w-36 sm:w-44 mx-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border-2 border-indigo-400/50 focus:border-indigo-500 outline-none text-sm font-mono font-bold text-center" />
+                  ${parts[1] || ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-3">
+                  <button onclick="checkSingleCloze(${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Kontrol Et</button>
+                  <button onclick="document.getElementById('cloze-hint-${idx}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold">💡 İpucu</button>
+                  <span id="cloze-fb-${idx}" class="text-xs font-bold"></span>
+                </div>
+                <p id="cloze-hint-${idx}" class="hidden mt-2 text-xs text-amber-600 dark:text-amber-400">İpucu: ${c.hint}</p>
+                <p id="cloze-exp-${idx}" class="hidden mt-2 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-lg">✓ Doğru Cevap: <strong>${c.answer}</strong> ${c.alternatives.length ? `(Alternatif: ${c.alternatives.join(', ')})` : ''} — ${c.explanation}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="mt-6 flex justify-between">
+          <button onclick="selectAgentStep(2)" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">← Ajan 2</button>
+          <button onclick="selectAgentStep(4)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md">Sonraki: Ajan 4 (Paragraf) →</button>
+        </div>
+      `;
+    }
+
+    function checkSingleCloze(idx) {
+      const mod = getActiveModule();
+      const drill = mod.clozeDrills[idx];
+      const input = document.getElementById(`cloze-in-${idx}`);
+      const fb = document.getElementById(`cloze-fb-${idx}`);
+      const exp = document.getElementById(`cloze-exp-${idx}`);
+      const val = input.value.trim().toLowerCase();
+      const valid = [drill.answer, ...drill.alternatives].map(s => s.toLowerCase());
+
+      if (valid.includes(val)) {
+        input.classList.remove('border-rose-500');
+        input.classList.add('border-emerald-500');
+        fb.textContent = '✓ Harika, doğru!';
+        fb.className = 'text-xs font-bold text-emerald-500';
+        exp.classList.remove('hidden');
+      } else {
+        input.classList.remove('border-emerald-500');
+        input.classList.add('border-rose-500');
+        fb.textContent = '✕ Tekrar deneyin veya ipucuna bakın.';
+        fb.className = 'text-xs font-bold text-rose-500';
+      }
+    }
+
+    function revealAllCloze() {
+      const mod = getActiveModule();
+      mod.clozeDrills.forEach((d, idx) => {
+        const input = document.getElementById(`cloze-in-${idx}`);
+        if (input) input.value = d.answer;
+        document.getElementById(`cloze-exp-${idx}`)?.classList.remove('hidden');
+      });
+    }
+
+    // ==================== AJAN 4: BÜTÜNLEŞİK AKADEMİK PARAGRAF ====================
+    function renderAgent4(mod) {
+      let htmlText = mod.passage.text;
+      // Process [[word]] or [[word|display]]
+      htmlText = htmlText.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, key, disp) => {
+        const label = disp || key;
+        if (!uiState.hlVocab) return label;
+        return `<span class="vocab-hl font-semibold" data-key="${escAttr(key)}" onclick="openVocabTooltip(event, this.dataset.key)">${label}</span>`;
+      });
+      // Process {{grammar}}
+      htmlText = htmlText.replace(/\{\{([^}]+)\}\}/g, (_, key) => {
+        if (!uiState.hlGrammar) return key;
+        return `<span class="grammar-hl font-semibold" data-key="${escAttr(key)}" onclick="openGrammarTooltip(event, this.dataset.key)">${key}</span>`;
+      });
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-500">Ajan 4 • Bütünleşik Akademik Paragraf</span>
+            <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">${mod.passage.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Günün 6 kelimesi ve gramer yapıları tek metinde! Renkli ifadelere tıklayarak anında dil bilimci notunu açın.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="speakPassage(0.75)" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-bold hover:bg-sky-500/25">🔊 Dinle (0.75x)</button>
+            <button onclick="speakPassage(1.0)" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold hover:bg-indigo-500/25">🔊 Dinle (1.0x)</button>
+            <button onclick="stopSpeaking()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">⏹ Durdur</button>
+          </div>
+        </div>
+
+        <!-- Highlight Controls -->
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <button onclick="uiState.hlVocab = !uiState.hlVocab; renderAgentStage();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${uiState.hlVocab ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-500'}">
+            ${uiState.hlVocab ? '✓' : '○'} Günün Kelimeleri (Yeşil)
+          </button>
+          <button onclick="uiState.hlGrammar = !uiState.hlGrammar; renderAgentStage();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${uiState.hlGrammar ? 'bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-500'}">
+            ${uiState.hlGrammar ? '✓' : '○'} Günün Gramer Yapıları (Kehribar)
+          </button>
+          <button onclick="uiState.showPassageTr = !uiState.showPassageTr; renderAgentStage();" class="px-3 py-1.5 rounded-xl text-xs font-bold border bg-slate-100 dark:bg-slate-950 border-slate-300 dark:border-slate-700 hover:border-indigo-500">
+            🇹🇷 ${uiState.showPassageTr ? 'Çeviriyi Gizle' : 'Cümle Cümle Türkçe Çeviri'}
+          </button>
+        </div>
+
+        <!-- Passage Card -->
+        <div class="p-5 sm:p-7 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-base sm:text-lg leading-[1.95] text-slate-800 dark:text-slate-100">
+          ${htmlText}
+        </div>
+
+        <!-- Sentence-by-Sentence Translation Drawer -->
+        ${uiState.showPassageTr ? `
+          <div class="mt-4 p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 mb-2">🇹🇷 Cümle Cümle Akademik Çeviri</h4>
+            ${mod.passage.sentencesTr.map((s, i) => `<p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-bold text-indigo-500 mr-1">${i + 1}.</span> ${s}</p>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="mt-6 flex justify-between">
+          <button onclick="selectAgentStep(3)" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">← Ajan 3</button>
+          <button onclick="selectAgentStep(5)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md">Sonraki: Ajan 5 (Soru & Cevap) →</button>
+        </div>
+      `;
+    }
+
+    function openVocabTooltip(e, key) {
+      e.stopPropagation();
+      const mod = getActiveModule();
+      const w = mod.words.find(item => item.word.toLowerCase() === key.toLowerCase());
+      if (!w) return;
+      const tt = document.getElementById('passage-tooltip');
+      document.getElementById('tt-badge').textContent = 'GÜNÜN KELİMESİ';
+      document.getElementById('tt-badge').className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500';
+      document.getElementById('tt-title').textContent = `${w.word} (${w.pos}) — ${w.tr}`;
+      document.getElementById('tt-body').textContent = w.mnemonic;
+      document.getElementById('tt-extra').innerHTML = `<strong>Kalıp:</strong> ${w.collocations.join(' • ')}`;
+      positionTooltip(tt, e);
+    }
+
+    function openGrammarTooltip(e, key) {
+      e.stopPropagation();
+      const mod = getActiveModule();
+      const note = (mod.passage.grammarNotes && mod.passage.grammarNotes[key]) || `Günün gramer odağı: ${mod.grammarTopic}`;
+      const tt = document.getElementById('passage-tooltip');
+      document.getElementById('tt-badge').textContent = 'GRAMER YAPISI';
+      document.getElementById('tt-badge').className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500';
+      document.getElementById('tt-title').textContent = key;
+      document.getElementById('tt-body').textContent = note;
+      document.getElementById('tt-extra').textContent = `Konu: ${mod.grammarTopic}`;
+      positionTooltip(tt, e);
+    }
+
+    function positionTooltip(tt, e) {
+      tt.classList.remove('hidden');
+      const x = Math.min(window.innerWidth - 360, Math.max(16, e.clientX - 40));
+      const y = Math.min(window.innerHeight - 220, Math.max(16, e.clientY + 14));
+      tt.style.left = `${x}px`;
+      tt.style.top = `${y}px`;
+    }
+
+    function closeTooltip() {
+      document.getElementById('passage-tooltip')?.classList.add('hidden');
+    }
+
+    // ==================== AJAN 5: SORU-CEVAP & DETAYLI CEVAP ANAHTARI ====================
+    function renderAgent5(mod) {
+      let scoreHtml = '';
+      if (uiState.quizGraded) {
+        let correct = 0;
+        const mcqs = mod.questions.filter(q => q.type === 'mcq');
+        mod.questions.forEach((q, idx) => { if (q.type === 'mcq' && uiState.mcqSelections[idx] === q.correctIndex) correct++; });
+        scoreHtml = `
+          <div class="mb-5 p-4 rounded-2xl bg-indigo-600/15 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-indigo-600 dark:text-indigo-300">📊 Çoktan Seçmeli Skorunuz: ${correct} / ${mcqs.length}</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300">Yazmalı sorunuzu aşağıdaki Dil Bilimci Cevap Anahtarı ile karşılaştırın.</p>
+            </div>
+            <button onclick="uiState.showAnswerKey = !uiState.showAnswerKey; renderAgentStage();" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+              ${uiState.showAnswerKey ? 'Cevap Anahtarını Gizle' : '🔑 Detaylı Cevap Anahtarını Aç'}
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-500">Ajan 5 • Soru-Cevap & Detaylı Cevap Anahtarı</span>
+          <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">YÖKDİL Sınav Pratiği (3 Test + 1 Yazmalı)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Paragraf ve günün hedeflerine dayalı soruları çözün, ardından dil bilimci çözümlerini inceleyin.</p>
+        </div>
+
+        ${scoreHtml}
+
+        <div class="space-y-5">
+          ${mod.questions.map((q, idx) => {
+            if (q.type === 'mcq') {
+              return `
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <p class="text-sm sm:text-base font-bold mb-3">${q.q}</p>
+                  <div class="space-y-2">
+                    ${q.options.map((opt, oIdx) => {
+                      const selected = uiState.mcqSelections[idx] === oIdx;
+                      let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-500';
+                      if (uiState.quizGraded) {
+                        if (oIdx === q.correctIndex) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold';
+                        else if (selected) cls = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
+                      } else if (selected) {
+                        cls = 'bg-indigo-600 text-white border-indigo-500 font-semibold';
+                      }
+                      return `
+                        <button onclick="selectMcq(${idx}, ${oIdx})" class="w-full text-left px-4 py-2.5 rounded-xl border text-xs sm:text-sm transition-all ${cls}">
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            } else {
+              return `
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <p class="text-sm sm:text-base font-bold mb-2">${q.q}</p>
+                  <textarea id="written-q-input" oninput="uiState.writtenAnswer = this.value" rows="2" placeholder="Kısa cevabınızı buraya yazın..." class="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">${uiState.writtenAnswer}</textarea>
+                </div>
+              `;
+            }
+          }).join('')}
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="selectAgentStep(4)" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">← Ajan 4</button>
+          <div class="flex gap-2">
+            <button onclick="gradeQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md">✓ Cevapları Kontrol Et</button>
+            <button onclick="uiState.showAnswerKey = !uiState.showAnswerKey; renderAgentStage();" class="px-4 py-2.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm font-bold">🔑 Cevap Anahtarı</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Detailed Answer Key -->
+        ${uiState.showAnswerKey ? `
+          <div class="mt-6 p-5 rounded-2xl bg-amber-500/5 border border-amber-500/30 space-y-4">
+            <h4 class="text-base font-extrabold text-amber-600 dark:text-amber-400">🔑 Detaylı Cevap Anahtarı & Dil Bilimci Çözümü</h4>
+            ${mod.questions.map((q, idx) => `
+              <div class="text-xs sm:text-sm pb-3 border-b border-amber-500/15 last:border-0 last:pb-0">
+                <div class="font-bold text-slate-800 dark:text-slate-100">
+                  Soru ${idx + 1}: ${q.type === 'mcq' ? `Doğru Şık → <span class="text-emerald-500">${q.options[q.correctIndex]}</span>` : `Örnek Cevap → <span class="text-emerald-500">${q.sampleAnswer}</span>`}
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${q.explanation}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function selectMcq(qIdx, oIdx) {
+      if (uiState.quizGraded) return;
+      uiState.mcqSelections[qIdx] = oIdx;
+      renderAgentStage();
+    }
+
+    function gradeQuiz() {
+      uiState.quizGraded = true;
+      uiState.showAnswerKey = true;
+      showToast('Test değerlendirildi! Detaylı cevap anahtarı açıldı.', 'success');
+      renderAgentStage();
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: 8-WEEK ROADMAP
+    // =========================================================================
+    function renderRoadmap() {
+      const grid = document.getElementById('roadmap-grid');
+      const days = [
+        { key: 'mon', label: 'Pzt', off: false },
+        { key: 'tue', label: 'Sal', off: false },
+        { key: 'wed', label: 'Çar (OFF)', off: true },
+        { key: 'thu', label: 'Per', off: false },
+        { key: 'fri', label: 'Cum', off: false }
+      ];
+
+      grid.innerHTML = ROADMAP_WEEKS.map(w => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Hafta ${w.week}</span>
+            <span class="text-xs font-medium text-slate-400">${w.dates}</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-extrabold">${w.focus}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">📚 ${w.modules}</p>
+
+          <div class="grid grid-cols-5 gap-1.5">
+            ${days.map(d => {
+              if (d.off) {
+                return `<div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex flex-col items-center justify-center"><span>🌿</span><span>Çar</span></div>`;
+              }
+              const ckKey = `w${w.week}-${d.key}`;
+              const checked = !!state.roadmapChecks[ckKey];
+              return `
+                <button onclick="toggleRoadmapCheck('${ckKey}')" class="p-2 rounded-xl border text-center text-xs font-bold transition-all ${
+                  checked
+                    ? 'bg-indigo-600 text-white border-indigo-500'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-500'
+                }">
+                  <div>${checked ? '✓' : '○'}</div>
+                  <div class="text-[11px] mt-0.5">${d.label}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${w.hasMock ? `
+            <button onclick="toggleRoadmapCheck('w${w.week}-wknd')" class="mt-3 w-full py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+              state.roadmapChecks[`w${w.week}-wknd`]
+                ? 'bg-amber-500 text-white border-amber-500'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+            }">
+              ${state.roadmapChecks[`w${w.week}-wknd`] ? '✓ Hafta Sonu Deneme Tamamlandı' : '📝 Hafta Sonu Opsiyonel YÖKDİL Denemesi'}
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleRoadmapCheck(key) {
+      state.roadmapChecks[key] = !state.roadmapChecks[key];
+      saveState();
+      renderRoadmap();
+    }
+
+    // =========================================================================
+    // 8. VIEW 3: AKŞAM 15 DK TEKRAR (SM-2 SPACED REPETITION)
+    // =========================================================================
+    function initSM2Review() {
+      const allWords = getAllModules().flatMap(m => m.words);
+      const now = Date.now();
+      // Prioritize due or unseen words
+      uiState.sm2Queue = allWords.sort((a, b) => {
+        const da = (state.sm2Data[a.word]?.due || 0) - now;
+        const db = (state.sm2Data[b.word]?.due || 0) - now;
+        return da - db;
+      }).slice(0, 15);
+      uiState.sm2Index = 0;
+      uiState.sm2Flipped = false;
+      renderSM2Card();
+    }
+
+    function renderSM2Card() {
+      const area = document.getElementById('sm2-card-area');
+      const counter = document.getElementById('sm2-counter');
+      if (uiState.sm2Index >= uiState.sm2Queue.length) {
+        counter.textContent = 'Tamamlandı!';
+        area.innerHTML = `
+          <div class="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+            <div class="text-4xl">🎉</div>
+            <h3 class="text-xl font-extrabold">Akşam Tekrarı Tamamlandı!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">15 kelimelik aktif hatırlama seansını bitirdiniz. Beyniniz uyku sırasında bu kalıpları pekiştirecek.</p>
+            <button onclick="initSM2Review()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">Yeni Tur Başlat</button>
+          </div>
+        `;
+        return;
+      }
+
+      const w = uiState.sm2Queue[uiState.sm2Index];
+      counter.textContent = `Kart ${uiState.sm2Index + 1} / ${uiState.sm2Queue.length}`;
+
+      area.innerHTML = `
+        <div class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">${w.pos} • ${w.ipa}</span>
+            <button data-word="${escAttr(w.word)}" onclick="speakText(this.dataset.word)" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">🔊 Dinle</button>
+          </div>
+
+          <div class="text-center py-6">
+            <h3 class="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">${w.word}</h3>
+            <p class="text-xs text-slate-400 mt-2">Kalıp İpucu: <span class="font-mono text-slate-600 dark:text-slate-300">${w.collocations[0]}</span></p>
+          </div>
+
+          ${!uiState.sm2Flipped ? `
+            <button onclick="uiState.sm2Flipped = true; renderSM2Card();" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md">
+              Cevabı & Hafıza Çengelini Göster
+            </button>
+          ` : `
+            <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3 text-sm">
+              <div class="text-center text-lg font-extrabold text-emerald-500">${w.tr}</div>
+              <div class="p-3 rounded-xl bg-amber-500/10 text-xs"><strong>🧠 Hafıza Çengeli:</strong> ${w.mnemonic}</div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs leading-relaxed">${formatExampleSentence(w.exampleEn)}</div>
+              <div class="pt-3">
+                <div class="text-[11px] font-bold uppercase text-center text-slate-400 mb-2">Ne kadar kolay hatırladınız? (SM-2)</div>
+                <div class="grid grid-cols-4 gap-2">
+                  <button onclick="rateSM2(1)" class="py-2.5 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-xs font-bold">Tekrar<br><span class="text-[10px] opacity-75">1 dk</span></button>
+                  <button onclick="rateSM2(2)" class="py-2.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500/25 text-xs font-bold">Zor<br><span class="text-[10px] opacity-75">1 gün</span></button>
+                  <button onclick="rateSM2(3)" class="py-2.5 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500/25 text-xs font-bold">İyi<br><span class="text-[10px] opacity-75">3 gün</span></button>
+                  <button onclick="rateSM2(4)" class="py-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-bold">Kolay<br><span class="text-[10px] opacity-75">7 gün</span></button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function rateSM2(quality) {
+      const w = uiState.sm2Queue[uiState.sm2Index];
+      const daysMap = { 1: 0, 2: 1, 3: 3, 4: 7 };
+      const addMs = daysMap[quality] * 86400000;
+      state.sm2Data[w.word] = { due: Date.now() + addMs, reps: (state.sm2Data[w.word]?.reps || 0) + 1 };
+      // "Tekrar" (1 dk): kartı bu seansın sonuna yeniden ekle (en fazla 3 kez)
+      if (quality === 1 && uiState.sm2Queue.filter(x => x.word === w.word).length < 3) uiState.sm2Queue.push(w);
+      if (quality >= 3 && !state.masteredWords.includes(w.word)) {
+        state.masteredWords.push(w.word);
+      }
+      saveState();
+      uiState.sm2Index++;
+      uiState.sm2Flipped = false;
+      renderSM2Card();
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: AI DERS ÜRETİCİ (GEMINI API + EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let i = 0; i <= maxRetries; i++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        const retriable = res.status === 429 || res.status >= 500;
+        if (!retriable || i === maxRetries) {
+          let detail = '';
+          try { detail = (await res.json())?.error?.message || ''; } catch (_) {}
+          throw new Error(`HTTP ${res.status}${detail ? ' – ' + detail : ''}`);
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function generateAIModule(e) {
+      e.preventDefault();
+      const grammar = document.getElementById('gen-grammar').value.trim();
+      const domain = document.getElementById('gen-domain').value;
+      const level = document.getElementById('gen-level').value;
+      const theme = document.getElementById('gen-theme').value.trim() || 'Modern Bilim ve Teknoloji';
+      const apiKey = document.getElementById('gen-apikey').value.trim();
+      const model = document.getElementById('gen-model').value.trim() || DEFAULT_MODEL;
+      if (!apiKey) {
+        showToast('Önce Gemini API anahtarınızı girin (aistudio.google.com/apikey).', 'error');
+        document.getElementById('gen-apikey').focus();
+        return;
+      }
+      try {
+        localStorage.setItem(API_KEY_STORAGE, apiKey);
+        localStorage.setItem(MODEL_STORAGE, model);
+      } catch (_) {}
+
+      const btn = document.getElementById('gen-submit-btn');
+      const status = document.getElementById('gen-status');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      status.classList.remove('hidden');
+
+      const systemPrompt = `Sen uzman bir Dil Bilimci ve YÖKDİL Akademik İngilizce Eğitimcisisin. Türk akademisyenler için bilişsel pedagojiye dayalı, ezbersiz, yüksek kaliteli bir günlük YÖKDİL dersi üreteceksin. Yanıtı SADECE geçerli JSON formatında ver.`;
+
+      const userPrompt = `Şu özelliklere göre eksiksiz bir YÖKDİL günlük modülü üret:
+- Gramer Konusu: ${grammar}
+- Akademik Alan: ${domain}
+- Hedef Seviye: ${level}
+- Tema: ${theme}
+
+Kurallar:
+1. Tam olarak 6 akademik İngilizce kelime seç (hepsi YÖKDİL düzeyinde).
+2. Her kelimenin exampleEn cümlesinde o kelimeyi [[kelime]] şeklinde, günün gramer yapısını ise {{gramer}} şeklinde işaretle.
+3. passage.text 130-160 kelime olsun; 6 kelimenin tamamını [[kelime]] olarak ve günün gramer yapılarını {{gramer}} olarak içersin.
+4. 3 adet 5 şıklı (A-E) YÖKDİL sorusu (type: "mcq", options 5 eleman, şıklar "A) ..." biçiminde, correctIndex 0-4) ve 1 adet kısa yazmalı soru (type: "written", sampleAnswer dolu) üret; tüm açıklamaları Türkçe yaz.
+5. grammarGuide.rules en az 4 satır olsun (structure, usage, example, trap).
+6. clozeDrills tam 5 madde olsun; her sentence içinde boşluk TAM OLARAK bir kez "___" (üç alt çizgi) ile gösterilsin; answer tek kelime/kalıp olsun, alternatives yoksa boş dizi.
+7. passage.sentencesTr, paragraftaki her İngilizce cümlenin sırayla Türkçe çevirisi olsun.
+8. collocations, synonyms, antonyms en az 2'şer eleman içersin.`;
+
+      const responseSchema = {
+        type: 'OBJECT',
+        properties: {
+          title: { type: 'STRING' },
+          grammarTopic: { type: 'STRING' },
+          domain: { type: 'STRING' },
+          words: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                word: { type: 'STRING' }, pos: { type: 'STRING' }, ipa: { type: 'STRING' }, tr: { type: 'STRING' },
+                etymology: { type: 'STRING' }, mnemonic: { type: 'STRING' },
+                collocations: { type: 'ARRAY', items: { type: 'STRING' } },
+                synonyms: { type: 'ARRAY', items: { type: 'STRING' } },
+                antonyms: { type: 'ARRAY', items: { type: 'STRING' } },
+                exampleEn: { type: 'STRING' }, exampleTr: { type: 'STRING' }
+              },
+              required: ['word', 'pos', 'ipa', 'tr', 'etymology', 'mnemonic', 'collocations', 'synonyms', 'antonyms', 'exampleEn', 'exampleTr']
+            }
+          },
+          grammarGuide: {
+            type: 'OBJECT',
+            properties: {
+              summary: { type: 'STRING' },
+              rules: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: { structure: { type: 'STRING' }, usage: { type: 'STRING' }, example: { type: 'STRING' }, trap: { type: 'STRING' } },
+                  required: ['structure', 'usage', 'example', 'trap']
+                }
+              }
+            },
+            required: ['summary', 'rules']
+          },
+          clozeDrills: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                sentence: { type: 'STRING' }, answer: { type: 'STRING' },
+                alternatives: { type: 'ARRAY', items: { type: 'STRING' } },
+                hint: { type: 'STRING' }, explanation: { type: 'STRING' }
+              },
+              required: ['sentence', 'answer', 'alternatives', 'hint', 'explanation']
+            }
+          },
+          passage: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' }, text: { type: 'STRING' },
+              sentencesTr: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: ['title', 'text', 'sentencesTr']
+          },
+          questions: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                type: { type: 'STRING', enum: ['mcq', 'written'] }, q: { type: 'STRING' },
+                options: { type: 'ARRAY', items: { type: 'STRING' } },
+                correctIndex: { type: 'INTEGER' },
+                sampleAnswer: { type: 'STRING' },
+                explanation: { type: 'STRING' }
+              },
+              required: ['type', 'q', 'explanation']
+            }
+          }
+        },
+        required: ['title', 'grammarTopic', 'domain', 'words', 'grammarGuide', 'clozeDrills', 'passage', 'questions']
+      };
+
+      try {
+        // Anahtar URL yerine başlıkta gönderilir (tarayıcı geçmişine/kayıtlara düşmesin)
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: { responseMimeType: 'application/json', responseSchema }
+        };
+
+        const res = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!jsonText) throw new Error('Boş yanıt döndü.');
+
+        const parsed = normalizeAIModule(JSON.parse(jsonText.replace(/^```(?:json)?\s*|\s*```$/g, '')));
+        const newNum = (state.customModules || []).length + 1;
+        const newMod = {
+          ...parsed,
+          id: `custom-${Date.now()}`,
+          dayLabel: `AI Modül ${newNum}`,
+          passage: { ...parsed.passage, grammarNotes: {} }
+        };
+
+        state.customModules.push(newMod);
+        state.activeModuleId = newMod.id;
+        state.activeAgentStep = 1;
+        saveState();
+        showToast('Yeni AI modülü başarıyla üretildi ve stüdyoya yüklendi! 🎉', 'success');
+        switchMainTab('studio');
+      } catch (err) {
+        console.error(err);
+        const msg = String(err.message || err);
+        let hint = 'Lütfen tekrar deneyin.';
+        if (/API key|API_KEY|HTTP 400|HTTP 403/i.test(msg)) hint = 'API anahtarını kontrol edin.';
+        else if (/HTTP 404/.test(msg)) hint = 'Model adı bulunamadı; listeden başka bir model seçin.';
+        else if (/HTTP 429/.test(msg)) hint = 'Kota/limit doldu; biraz bekleyip tekrar deneyin.';
+        else if (/Failed to fetch|NetworkError/i.test(msg)) hint = 'İnternet bağlantısını kontrol edin.';
+        showToast(`AI modülü üretilemedi: ${hint} (${msg.slice(0, 140)})`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        status.classList.add('hidden');
+      }
+    }
+
+    // AI çıktısını arayüzün beklediği şekle getir (eksik alan uygulamayı çökertmesin)
+    function normalizeAIModule(m) {
+      const arr = v => Array.isArray(v) ? v : (v ? [String(v)] : []);
+      m.words = arr(m.words).map(w => ({
+        word: String(w.word || '').trim(), pos: w.pos || '', ipa: w.ipa || '', tr: w.tr || '',
+        etymology: w.etymology || '', mnemonic: w.mnemonic || '',
+        collocations: arr(w.collocations).length ? arr(w.collocations) : [String(w.word || '')],
+        synonyms: arr(w.synonyms), antonyms: arr(w.antonyms),
+        exampleEn: w.exampleEn || '', exampleTr: w.exampleTr || ''
+      })).filter(w => w.word);
+      if (!m.words.length) throw new Error('Modelden kelime listesi gelmedi.');
+      m.grammarGuide = m.grammarGuide || {};
+      m.grammarGuide.summary = m.grammarGuide.summary || '';
+      m.grammarGuide.rules = arr(m.grammarGuide.rules);
+      m.clozeDrills = arr(m.clozeDrills).map(c => ({
+        sentence: /_{2,}/.test(c.sentence || '') ? c.sentence.replace(/_{2,}/, '___') : `${c.sentence || ''} ___`,
+        answer: String(c.answer || ''), alternatives: arr(c.alternatives),
+        hint: c.hint || '', explanation: c.explanation || ''
+      }));
+      m.passage = m.passage || {};
+      m.passage.title = m.passage.title || m.title || '';
+      m.passage.text = m.passage.text || '';
+      m.passage.sentencesTr = arr(m.passage.sentencesTr);
+      m.questions = arr(m.questions).map(q => {
+        const options = arr(q.options);
+        const isMcq = options.length >= 2;
+        let ci = Number.isInteger(q.correctIndex) ? q.correctIndex : 0;
+        if (ci < 0 || ci >= options.length) ci = 0;
+        return isMcq
+          ? { type: 'mcq', q: q.q || '', options, correctIndex: ci, explanation: q.explanation || '' }
+          : { type: 'written', q: q.q || '', sampleAnswer: q.sampleAnswer || '—', explanation: q.explanation || '' };
+      });
+      m.title = m.title || 'AI Modülü';
+      m.grammarTopic = m.grammarTopic || '';
+      m.domain = m.domain || '';
+      return m;
+    }
+
+    function renderCustomModuleList() {
+      const el = document.getElementById('custom-module-list');
+      if (!el) return;
+      const mods = state.customModules || [];
+      el.innerHTML = mods.length ? mods.map(m => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-500">${escAttr(m.dayLabel)}</div>
+            <div class="text-sm font-bold truncate">${escAttr(m.title)}</div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" data-id="${escAttr(m.id)}" onclick="selectModule(this.dataset.id); switchMainTab('studio');" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Aç</button>
+            <button type="button" data-id="${escAttr(m.id)}" onclick="deleteCustomModule(this.dataset.id)" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">Sil</button>
+          </div>
+        </div>`).join('')
+        : '<p class="text-xs text-slate-400">Henüz AI modülü üretmediniz.</p>';
+    }
+
+    function deleteCustomModule(id) {
+      const m = (state.customModules || []).find(x => x.id === id);
+      if (!m || !confirm(`"${m.title}" modülü silinsin mi?`)) return;
+      state.customModules = state.customModules.filter(x => x.id !== id);
+      if (state.activeModuleId === id) { state.activeModuleId = 'day-1'; state.activeAgentStep = 1; }
+      saveState();
+      renderCustomModuleList();
+      showToast('Modül silindi.', 'info');
+    }
+
+    function exportProgress() {
+      const data = { app: 'yokdil-2027-studio', version: 1, exportedAt: new Date().toISOString(), state };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `yokdil-ilerleme-${localDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      showToast('Yedek dosyası indirildi.', 'success');
+    }
+
+    function importProgress(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const incoming = data && data.app === 'yokdil-2027-studio' ? data.state : null;
+          if (!incoming || typeof incoming !== 'object') throw new Error('format');
+          if (!confirm('Bu cihazdaki ilerleme, yedekteki ilerlemeyle DEĞİŞTİRİLECEK. Devam edilsin mi?')) return;
+          state = { ...state, ...incoming };
+          applyTheme();
+          saveState();
+          renderCustomModuleList();
+          showToast('İlerleme yedeği yüklendi! ✓', 'success');
+        } catch (e) {
+          showToast('Dosya okunamadı: geçerli bir YÖKDİL yedeği değil.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetProgress() {
+      if (!confirm('Tüm ilerleme (öğrenilen kelimeler, tekrarlar, işaretler ve AI modülleri) bu cihazdan silinecek. Emin misiniz?')) return;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      location.reload();
+    }
+
+    // Close tooltip when clicking outside
+    document.addEventListener('click', (e) => {
+      const tt = document.getElementById('passage-tooltip');
+      if (tt && !tt.classList.contains('hidden') && !tt.contains(e.target)) {
+        closeTooltip();
+      }
+    });
+
+    // Initialize Application
+    window.onload = function () {
+      loadState();
+      // Eski kayıtta silinmiş bir modül aktifse ilk güne dön
+      if (!getAllModules().some(m => m.id === state.activeModuleId)) state.activeModuleId = 'day-1';
+      try {
+        document.getElementById('gen-apikey').value = localStorage.getItem(API_KEY_STORAGE) || '';
+        document.getElementById('gen-model').value = localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL;
+      } catch (_) {
+        document.getElementById('gen-model').value = DEFAULT_MODEL;
+      }
+      renderCustomModuleList();
+      updateHeaderStats();
+      switchMainTab(state.activeTab || 'studio');
+
+      // Çevrimdışı kullanım + "Uygulamayı yükle" (yalnızca https/localhost üzerinden açıldığında)
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    };
+  </script>
+</body>
+</html>
