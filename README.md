@@ -18,6 +18,15 @@ YÖKDİL 2027/1 (Şubat 2027) hazırlığı için tek dosyalık web uygulaması:
 "AI Ders Üretici" sekmesine kendi Gemini API anahtarınızı girin (ücretsiz: https://aistudio.google.com/apikey).
 Anahtar yalnızca o cihazın tarayıcısında saklanır; bu depoya ve dışa aktarılan yedeğe girmez.
 
+## API'siz yol: modülü sohbetten yapıştırma
+
+Anahtar kullanmak istemezseniz ya da kota dolduysa:
+1. "AI Ders Üretici" sekmesinde konu, alan, seviye ve temayı seçin.
+2. **İstemi Kopyala**'ya basın; metni Gemini, Claude ya da ChatGPT sohbetine yapıştırın.
+3. Sohbetin verdiği JSON yanıtının tamamını **Modülü Sohbetten Yapıştır** kutusuna yapıştırıp **Modülü Ekle**'ye basın.
+
+Yanıttaki açıklama metni ve ```json işaretleri kendiliğinden ayıklanır; birden çok modül içeren bir JSON dizisi de kabul edilir.
+
 ## İlerlemeyi cihazlar arasında taşıma
 
 İlerleme her cihazın tarayıcısında ayrı tutulur. "AI Ders Üretici" sekmesindeki

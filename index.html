@@ -297,6 +297,24 @@
         </div>
       </div>
 
+      <!-- API'siz yol: sohbetten JSON yapıştır -->
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-base font-extrabold mb-1">📋 API'siz Yol: Modülü Sohbetten Yapıştır</h3>
+        <ol class="text-xs text-slate-500 dark:text-slate-400 mb-4 list-decimal pl-4 space-y-1">
+          <li>Yukarıdaki gramer konusu, alan, seviye ve temayı seçin.</li>
+          <li><strong>"İstemi Kopyala"</strong>ya basın ve kopyalanan metni Gemini, Claude ya da ChatGPT sohbetine yapıştırın.</li>
+          <li>Sohbetin verdiği JSON yanıtının tamamını kopyalayıp aşağıdaki kutuya yapıştırın ve <strong>"Modülü Ekle"</strong>ye basın.</li>
+        </ol>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" onclick="copyChatPrompt()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">📝 İstemi Kopyala</button>
+        </div>
+        <textarea id="paste-json" rows="6" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder='{ "title": "...", "words": [ ... ], ... }' class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button type="button" onclick="importPastedModule()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">➕ Modülü Ekle</button>
+          <button type="button" onclick="document.getElementById('paste-json').value=''" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">Temizle</button>
+        </div>
+      </div>
+
       <!-- AI modül yönetimi -->
       <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
         <h3 class="text-base font-extrabold mb-1">🗂️ Ürettiğiniz AI Modülleri</h3>
@@ -2338,12 +2356,126 @@
       }
     }
 
-    async function generateAIModule(e) {
-      e.preventDefault();
-      const grammar = document.getElementById('gen-grammar').value.trim();
+    const MODULE_SYSTEM_PROMPT = `Sen uzman bir Dil Bilimci ve YÖKDİL Akademik İngilizce Eğitimcisisin. Türk akademisyenler için bilişsel pedagojiye dayalı, ezbersiz, yüksek kaliteli bir günlük YÖKDİL dersi üreteceksin. Yanıtı SADECE geçerli JSON formatında ver.`;
+
+    function buildModulePrompt() {
+      const grammar = document.getElementById('gen-grammar').value.trim() || 'Inversion & Cleft Sentences';
       const domain = document.getElementById('gen-domain').value;
       const level = document.getElementById('gen-level').value;
       const theme = document.getElementById('gen-theme').value.trim() || 'Modern Bilim ve Teknoloji';
+      return `Şu özelliklere göre eksiksiz bir YÖKDİL günlük modülü üret:
+- Gramer Konusu: ${grammar}
+- Akademik Alan: ${domain}
+- Hedef Seviye: ${level}
+- Tema: ${theme}
+
+Kurallar:
+1. Tam olarak 6 akademik İngilizce kelime seç (hepsi YÖKDİL düzeyinde).
+2. Her kelimenin exampleEn cümlesinde o kelimeyi [[kelime]] şeklinde, günün gramer yapısını ise {{gramer}} şeklinde işaretle.
+3. passage.text 130-160 kelime olsun; 6 kelimenin tamamını [[kelime]] olarak (çekimli hâli için [[kelime|çekimli hâli]]) ve günün gramer yapılarını {{gramer}} olarak içersin.
+4. 3 adet 5 şıklı (A-E) YÖKDİL sorusu (type: "mcq", options 5 eleman, şıklar "A) ..." biçiminde, correctIndex 0-4) ve 1 adet kısa yazmalı soru (type: "written", sampleAnswer dolu) üret; tüm açıklamaları Türkçe yaz.
+5. grammarGuide.rules en az 4 satır olsun (structure, usage, example, trap).
+6. clozeDrills tam 5 madde olsun; her sentence içinde boşluk TAM OLARAK bir kez "___" (üç alt çizgi) ile gösterilsin; answer tek kelime/kalıp olsun, alternatives yoksa boş dizi.
+7. passage.sentencesTr, paragraftaki her İngilizce cümlenin sırayla Türkçe çevirisi olsun.
+8. collocations, synonyms, antonyms en az 2'şer eleman içersin.`;
+    }
+
+    // Sohbet (Gemini/Claude/ChatGPT) için: şema API'deki gibi zorlanamadığından JSON iskeleti metne eklenir
+    const MODULE_JSON_SKELETON = `{
+  "title": "string", "grammarTopic": "string", "domain": "string",
+  "words": [{ "word": "", "pos": "verb|noun|adj|adv", "ipa": "", "tr": "", "etymology": "", "mnemonic": "",
+              "collocations": [""], "synonyms": [""], "antonyms": [""], "exampleEn": "", "exampleTr": "" }],
+  "grammarGuide": { "summary": "", "rules": [{ "structure": "", "usage": "", "example": "", "trap": "" }] },
+  "clozeDrills": [{ "sentence": "... ___ ...", "answer": "", "alternatives": [], "hint": "", "explanation": "" }],
+  "passage": { "title": "", "text": "", "sentencesTr": [""] },
+  "questions": [
+    { "type": "mcq", "q": "", "options": ["A) ", "B) ", "C) ", "D) ", "E) "], "correctIndex": 0, "explanation": "" },
+    { "type": "written", "q": "", "sampleAnswer": "", "explanation": "" }
+  ]
+}`;
+
+    async function copyChatPrompt() {
+      const text = `${MODULE_SYSTEM_PROMPT}
+
+${buildModulePrompt()}
+
+Yanıtın YALNIZCA tek bir JSON nesnesi olsun (açıklama, başlık veya yorum yazma). Alan adları birebir şu iskeletteki gibi olsun:
+${MODULE_JSON_SKELETON}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('İstem kopyalandı. Sohbete yapıştırın.', 'success');
+      } catch (_) {
+        // Pano izni yoksa metni kutuya koy, kullanıcı elle kopyalasın
+        const ta = document.getElementById('paste-json');
+        ta.value = text;
+        ta.focus();
+        ta.select();
+        showToast('Otomatik kopyalanamadı: istem kutuya yazıldı, elle kopyalayın.', 'info');
+      }
+    }
+
+    // Sohbet yanıtındaki ```json bloklarını, akıllı tırnakları ve baştaki/sondaki metni ayıkla
+    function extractJson(raw) {
+      let t = String(raw).trim().replace(/^\uFEFF/, '');
+      const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) t = fence[1].trim();
+      const starts = [t.indexOf('{'), t.indexOf('[')].filter(i => i >= 0);
+      if (!starts.length) throw new Error('Metinde JSON bulunamadı.');
+      const start = Math.min(...starts);
+      const end = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+      t = t.slice(start, end + 1);
+      try {
+        return JSON.parse(t);
+      } catch (e) {
+        // Bazı sohbetler anahtarları “akıllı tırnak” ile yazar
+        return JSON.parse(t.replace(/[“”]/g, '"'));
+      }
+    }
+
+    function addModuleToStudio(parsed) {
+      const newNum = (state.customModules || []).length + 1;
+      const newMod = {
+        ...parsed,
+        id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        dayLabel: `AI Modül ${newNum}`,
+        passage: { ...parsed.passage, grammarNotes: parsed.passage.grammarNotes || {} }
+      };
+      state.customModules.push(newMod);
+      return newMod;
+    }
+
+    function importPastedModule() {
+      const raw = document.getElementById('paste-json').value;
+      if (!raw.trim()) {
+        showToast('Önce sohbetten gelen JSON yanıtını kutuya yapıştırın.', 'info');
+        return;
+      }
+      try {
+        const data = extractJson(raw);
+        if (data && data.app === 'yokdil-2027-studio') {
+          showToast('Bu bir ilerleme yedeği; "İçe Aktar" butonunu kullanın.', 'info');
+          return;
+        }
+        const list = Array.isArray(data) ? data : [data.module || data];
+        let last = null;
+        list.forEach(m => { last = addModuleToStudio(normalizeAIModule(m)); });
+        state.activeModuleId = last.id;
+        state.activeAgentStep = 1;
+        saveState();
+        document.getElementById('paste-json').value = '';
+        showToast(`${list.length} modül eklendi ve stüdyoda açıldı! 🎉`, 'success');
+        switchMainTab('studio');
+      } catch (err) {
+        console.error(err);
+        const reason = err instanceof SyntaxError
+          ? 'JSON eksik ya da hatalı (yanıt yarıda kesilmiş olabilir)'
+          : String(err.message || err).replace(/\.+$/, '').slice(0, 140);
+        showToast(`Modül eklenemedi: ${reason}. Yanıtın tamamını kopyaladığınızdan emin olun.`, 'error');
+      }
+    }
+
+    async function generateAIModule(e) {
+      e.preventDefault();
       const apiKey = document.getElementById('gen-apikey').value.trim();
       const model = document.getElementById('gen-model').value.trim() || DEFAULT_MODEL;
       if (!apiKey) {
@@ -2362,23 +2494,9 @@
       btn.classList.add('opacity-60');
       status.classList.remove('hidden');
 
-      const systemPrompt = `Sen uzman bir Dil Bilimci ve YÖKDİL Akademik İngilizce Eğitimcisisin. Türk akademisyenler için bilişsel pedagojiye dayalı, ezbersiz, yüksek kaliteli bir günlük YÖKDİL dersi üreteceksin. Yanıtı SADECE geçerli JSON formatında ver.`;
+      const systemPrompt = MODULE_SYSTEM_PROMPT;
 
-      const userPrompt = `Şu özelliklere göre eksiksiz bir YÖKDİL günlük modülü üret:
-- Gramer Konusu: ${grammar}
-- Akademik Alan: ${domain}
-- Hedef Seviye: ${level}
-- Tema: ${theme}
-
-Kurallar:
-1. Tam olarak 6 akademik İngilizce kelime seç (hepsi YÖKDİL düzeyinde).
-2. Her kelimenin exampleEn cümlesinde o kelimeyi [[kelime]] şeklinde, günün gramer yapısını ise {{gramer}} şeklinde işaretle.
-3. passage.text 130-160 kelime olsun; 6 kelimenin tamamını [[kelime]] olarak ve günün gramer yapılarını {{gramer}} olarak içersin.
-4. 3 adet 5 şıklı (A-E) YÖKDİL sorusu (type: "mcq", options 5 eleman, şıklar "A) ..." biçiminde, correctIndex 0-4) ve 1 adet kısa yazmalı soru (type: "written", sampleAnswer dolu) üret; tüm açıklamaları Türkçe yaz.
-5. grammarGuide.rules en az 4 satır olsun (structure, usage, example, trap).
-6. clozeDrills tam 5 madde olsun; her sentence içinde boşluk TAM OLARAK bir kez "___" (üç alt çizgi) ile gösterilsin; answer tek kelime/kalıp olsun, alternatives yoksa boş dizi.
-7. passage.sentencesTr, paragraftaki her İngilizce cümlenin sırayla Türkçe çevirisi olsun.
-8. collocations, synonyms, antonyms en az 2'şer eleman içersin.`;
+      const userPrompt = buildModulePrompt();
 
       const responseSchema = {
         type: 'OBJECT',
@@ -2472,16 +2590,7 @@ Kurallar:
         const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!jsonText) throw new Error('Boş yanıt döndü.');
 
-        const parsed = normalizeAIModule(JSON.parse(jsonText.replace(/^```(?:json)?\s*|\s*```$/g, '')));
-        const newNum = (state.customModules || []).length + 1;
-        const newMod = {
-          ...parsed,
-          id: `custom-${Date.now()}`,
-          dayLabel: `AI Modül ${newNum}`,
-          passage: { ...parsed.passage, grammarNotes: {} }
-        };
-
-        state.customModules.push(newMod);
+        const newMod = addModuleToStudio(normalizeAIModule(extractJson(jsonText)));
         state.activeModuleId = newMod.id;
         state.activeAgentStep = 1;
         saveState();
@@ -2505,6 +2614,7 @@ Kurallar:
 
     // AI çıktısını arayüzün beklediği şekle getir (eksik alan uygulamayı çökertmesin)
     function normalizeAIModule(m) {
+      if (!m || typeof m !== 'object' || Array.isArray(m)) throw new Error('Geçerli bir modül nesnesi değil.');
       const arr = v => Array.isArray(v) ? v : (v ? [String(v)] : []);
       m.words = arr(m.words).map(w => ({
         word: String(w.word || '').trim(), pos: w.pos || '', ipa: w.ipa || '', tr: w.tr || '',
@@ -2526,6 +2636,7 @@ Kurallar:
       m.passage.title = m.passage.title || m.title || '';
       m.passage.text = m.passage.text || '';
       m.passage.sentencesTr = arr(m.passage.sentencesTr);
+      if (!m.passage.grammarNotes || typeof m.passage.grammarNotes !== 'object') m.passage.grammarNotes = {};
       m.questions = arr(m.questions).map(q => {
         const options = arr(q.options);
         const isMcq = options.length >= 2;
