@@ -272,13 +272,15 @@
               </div>
               <div>
                 <label for="gen-model" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Model</label>
-                <input id="gen-model" type="text" list="gen-model-list" spellcheck="false" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none" />
-                <datalist id="gen-model-list">
-                  <option value="gemini-flash-latest"></option>
-                  <option value="gemini-2.5-flash"></option>
-                  <option value="gemini-2.5-pro"></option>
-                  <option value="gemini-3-flash-preview"></option>
-                </datalist>
+                <select id="gen-model" onchange="onModelChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <option value="gemini-flash-latest">Gemini Flash (güncel, önerilen)</option>
+                  <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                  <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (hızlı, yüksek kota)</option>
+                  <option value="gemini-2.5-pro">Gemini 2.5 Pro (kota düşük olabilir)</option>
+                  <option value="gemini-3-flash-preview">Gemini 3 Flash (önizleme)</option>
+                  <option value="__custom">Diğer (model adını yaz)…</option>
+                </select>
+                <input id="gen-model-custom" type="text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="örn. gemini-2.5-flash" class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none" />
               </div>
             </div>
             <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -1567,6 +1569,14 @@
       saveState();
       renderStepper();
       renderAgentStage();
+      // Alttaki "Sonraki/Önceki" butonuyla geçince sayfa yeni bölümün sonunda kalmasın
+      const stage = document.getElementById('agent-stage-container');
+      const top = stage.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight - 120) {
+        const header = document.querySelector('header');
+        const offset = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight + 8 : 8;
+        window.scrollTo({ top: window.scrollY + top - offset, behavior: 'smooth' });
+      }
     }
 
     function renderStudio() {
@@ -2474,10 +2484,33 @@ ${MODULE_JSON_SKELETON}`;
       }
     }
 
+    function getSelectedModel() {
+      const sel = document.getElementById('gen-model');
+      if (sel.value === '__custom') return document.getElementById('gen-model-custom').value.trim() || DEFAULT_MODEL;
+      return sel.value || DEFAULT_MODEL;
+    }
+
+    function setSelectedModel(name) {
+      const sel = document.getElementById('gen-model');
+      const custom = document.getElementById('gen-model-custom');
+      const known = [...sel.options].some(o => o.value === name && o.value !== '__custom');
+      sel.value = known ? name : '__custom';
+      custom.value = known ? '' : name;
+      custom.classList.toggle('hidden', known);
+    }
+
+    function onModelChange() {
+      const isCustom = document.getElementById('gen-model').value === '__custom';
+      const custom = document.getElementById('gen-model-custom');
+      custom.classList.toggle('hidden', !isCustom);
+      if (isCustom) custom.focus();
+      else { try { localStorage.setItem(MODEL_STORAGE, getSelectedModel()); } catch (_) {} }
+    }
+
     async function generateAIModule(e) {
       e.preventDefault();
       const apiKey = document.getElementById('gen-apikey').value.trim();
-      const model = document.getElementById('gen-model').value.trim() || DEFAULT_MODEL;
+      const model = getSelectedModel();
       if (!apiKey) {
         showToast('Önce Gemini API anahtarınızı girin (aistudio.google.com/apikey).', 'error');
         document.getElementById('gen-apikey').focus();
@@ -2736,9 +2769,9 @@ ${MODULE_JSON_SKELETON}`;
       if (!getAllModules().some(m => m.id === state.activeModuleId)) state.activeModuleId = 'day-1';
       try {
         document.getElementById('gen-apikey').value = localStorage.getItem(API_KEY_STORAGE) || '';
-        document.getElementById('gen-model').value = localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL;
+        setSelectedModel(localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL);
       } catch (_) {
-        document.getElementById('gen-model').value = DEFAULT_MODEL;
+        setSelectedModel(DEFAULT_MODEL);
       }
       renderCustomModuleList();
       updateHeaderStats();

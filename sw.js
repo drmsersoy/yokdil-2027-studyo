@@ -1,6 +1,6 @@
 // Basit çevrimdışı önbellek: uygulama dosyaları + Tailwind CDN + Google Fonts.
 // Gemini API istekleri asla önbelleğe alınmaz.
-const CACHE = 'yokdil-2027-v2';
+const CACHE = 'yokdil-2027-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
